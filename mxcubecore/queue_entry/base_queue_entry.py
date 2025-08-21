@@ -23,6 +23,7 @@ execute queue entries in a hierarchical manner.
 """
 
 from __future__ import annotations
+
 import copy
 import logging
 import sys
@@ -46,6 +47,8 @@ from mxcubecore.model.queue_model_enumerables import (
     EXPERIMENT_TYPE,
 )
 from mxcubecore.utils import mxlims as mxutils
+
+
 if TYPE_CHECKING:
     from mxlims.pydantic.objects.MxExperiment import MxExperiment
 
@@ -417,7 +420,7 @@ class BaseQueueEntry(QueueEntryContainer):
         if mxlims_job is not None:
             self._mxlims_job = None
             mxlims_job.end_time = datetime.now()
-            mxutils.export_mxjob(mxlims_job, None,)
+            mxutils.export_mxjob(mxlims_job, None)
 
         # self._set_background_color()
 
