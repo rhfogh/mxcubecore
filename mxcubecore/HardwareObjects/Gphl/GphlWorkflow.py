@@ -198,6 +198,9 @@ class GphlWorkflow(HardwareObject):
     # Cutoff for setting calculated transmission to 100%
     TRANSMISSION_CUTOFF = 99.0
 
+    # Key for gphl workflow extensions used in MXLIMS
+    GPHL_WORKFLOW_EXTENSION = "workflow.gphl.co"
+
     # Signals
     PARAMETERS_NEEDED = "GphlJsonParametersNeeded"
     PARAMETER_RETURN_SIGNAL = "GphlParameterReturn"
