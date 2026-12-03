@@ -2288,6 +2288,7 @@ class GphlWorkflow(TaskNode):
         if use_cell_for_processing is not None:
             self.use_cell_for_processing = use_cell_for_processing
         if reference_reflection_files:
+            # NB values must be cleaned and validated before passing
             self.reference_reflection_files = list(reference_reflection_files)
 
         # Processing macro
@@ -2531,6 +2532,10 @@ class GphlWorkflow(TaskNode):
             value = params.get(tag)
             if value:
                 setattr(self, tag, value)
+        # Clean and validate reference_reflection_files
+        reffiles = params.get("reference_reflection_files", ())
+        if reffiles:
+            self.reference_reflection_files = list(reffiles)
 
         if "automation_mode" in params:
             self.automation_mode = params["automation_mode"]
