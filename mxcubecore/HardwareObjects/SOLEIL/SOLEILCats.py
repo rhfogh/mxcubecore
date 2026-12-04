@@ -41,6 +41,7 @@ except ModuleNotFoundError:
 
 cats_api = cats()
 
+
 class SoleilPuck(Basket):
     def __init__(self, container, number, samples_num=16, name="UniPuck", parent=None):
         super(Basket, self).__init__(
@@ -56,6 +57,7 @@ class SoleilPuck(Basket):
             if self.parent is not None:
                 self.parent.component_by_adddress[slot.get_address()] = slot
 
+
 class SOLEILCats(Cats90):
     """
     Actual implementation of the CATS Sample Changer,
@@ -68,14 +70,13 @@ class SOLEILCats(Cats90):
     default_no_lids = 3
     baskets_per_lid = 3
     default_samples_per_basket = 16
-    default_no_of_baskets = 12 #9
+    default_no_of_baskets = 12  # 9
     default_basket_type = BASKET_UNIPUCK
     DETECT_PUCKS = True
     default_soak_lid = 2
     cats_api = None
 
     def init(self):
-
         self.cats_api = cats_api
         self.goniometer = goniometer()
         self._selected_sample = None
@@ -97,7 +98,7 @@ class SOLEILCats(Cats90):
         self.cats_powered = False
         self.cats_status = ""
         self.cats_running = False
-        self.cats_state = 'Unknown'
+        self.cats_state = "Unknown"
         self.cats_lids_closed = False
 
         self.basket_types = None
@@ -109,28 +110,36 @@ class SOLEILCats(Cats90):
         self._lid1state = None
         self._lid2state = None
         self._lid3state = None
-        #self.no_of_baskets = None
+        # self.no_of_baskets = None
         self._message = None
 
         # add support for CATS dewars with variable number of lids
 
         # Create channels from XML
         self.tangoname = self.get_property("tangoname")
-        logging.getLogger("HWR").debug('tangoname %s' % self.tangoname)
+        logging.getLogger("HWR").debug("tangoname %s" % self.tangoname)
         self.polling = self.get_property("polling")
-        logging.getLogger("HWR").debug('polling %s ' % self.polling)
+        logging.getLogger("HWR").debug("polling %s " % self.polling)
         self.no_of_lids = self.get_property("no_of_lids%", self.default_no_lids)
-        logging.getLogger("HWR").debug('no_of_lids %s ' %  self.no_of_lids)
-        self.no_of_baskets = self.get_property("no_of_baskets", self.default_no_of_baskets)
-        logging.getLogger("HWR").debug('no_of_baskets %s ' % self.no_of_baskets)
-        self.samples_per_basket = self.get_property("samples_per_basket", self.default_samples_per_basket)
-        logging.getLogger("HWR").debug('samples_per_basket %s ' % self.samples_per_basket)
-        self.do_detect_pucks = self.get_property('detect_pucks', SOLEILCats.DETECT_PUCKS)
-        logging.getLogger("HWR").debug('do_detect_pucks %s ' % self.do_detect_pucks)
-        self.use_update_timer = self.get_property('update_timer', True)
-        logging.getLogger("HWR").debug('use_update_timer %s ' % self.use_update_timer)
+        logging.getLogger("HWR").debug("no_of_lids %s " % self.no_of_lids)
+        self.no_of_baskets = self.get_property(
+            "no_of_baskets", self.default_no_of_baskets
+        )
+        logging.getLogger("HWR").debug("no_of_baskets %s " % self.no_of_baskets)
+        self.samples_per_basket = self.get_property(
+            "samples_per_basket", self.default_samples_per_basket
+        )
+        logging.getLogger("HWR").debug(
+            "samples_per_basket %s " % self.samples_per_basket
+        )
+        self.do_detect_pucks = self.get_property(
+            "detect_pucks", SOLEILCats.DETECT_PUCKS
+        )
+        logging.getLogger("HWR").debug("do_detect_pucks %s " % self.do_detect_pucks)
+        self.use_update_timer = self.get_property("update_timer", True)
+        logging.getLogger("HWR").debug("use_update_timer %s " % self.use_update_timer)
         self.soak_lid = self.get_property("no_soak_lid", self.default_soak_lid)
-        logging.getLogger("HWR").debug('soak_lid %s ' % self.soak_lid)
+        logging.getLogger("HWR").debug("soak_lid %s " % self.soak_lid)
 
         # find number of baskets and number of samples per basket
         self.basket_types = [None] * self.no_of_baskets
@@ -140,22 +149,35 @@ class SOLEILCats(Cats90):
 
         # Create channels
         # device_name, internal_name, update_method_name
-        channel_attributes = \
+        channel_attributes = (
+            ("State", "State", "_update_state"),
+            # ("Status", "Status", "_update_status"),
+            ("Powered", "Powered", "_update_powered_state"),
+            ("PathRunning", "PathRunning", "_update_running_state"),
+            ("NumSampleOnDiff", "NumLoadedSample", "_update_loaded_sample"),
+            ("LidSampleOnDiff", "LidLoadedSample", "_update_loaded_sample"),
+            ("Barcode", "SampleBarcode", "_update_barcode"),
+            ("di_AllLidsClosed", "AllLidsClosed", "_update_global_state"),
+            ("Message", "Message", "_update_message"),
+            ("LN2Regulating", "LN2RegulationDewar1", "_update_regulation_state"),
+            ("Tool", "CurrentTool", "_update_tool_state"),
+        )
+        channel_attributes += tuple(
             (
-                ("State", "State", "_update_state"),
-                #("Status", "Status", "_update_status"),
-                ("Powered", "Powered", "_update_powered_state"),
-                ("PathRunning", "PathRunning", "_update_running_state"),
-                ("NumSampleOnDiff", "NumLoadedSample", "_update_loaded_sample"),
-                ("LidSampleOnDiff", "LidLoadedSample", "_update_loaded_sample"),
-                ("Barcode", "SampleBarcode", "_update_barcode"),
-                ("di_AllLidsClosed", "AllLidsClosed", "_update_global_state"),
-                ("Message", "Message", "_update_message"),
-                ("LN2Regulating", "LN2RegulationDewar1", "_update_regulation_state"),
-                ("Tool", "CurrentTool","_update_tool_state")
+                ("di_Lid%dOpen" % k, "lid%d_state" % k, "_update_lid%d_state" % k)
+                for k in range(1, self.no_of_lids + 1)
             )
-        channel_attributes += tuple((("di_Lid%dOpen" % k, "lid%d_state" % k, "_update_lid%d_state" % k) for k in range(1, self.no_of_lids+1)))
-        channel_attributes += tuple((("di_Cassette%dPresence" % k, "Basket%dState" % k, "_update_basket%d_state" % k) for k in range(1, self.no_of_baskets+1)))
+        )
+        channel_attributes += tuple(
+            (
+                (
+                    "di_Cassette%dPresence" % k,
+                    "Basket%dState" % k,
+                    "_update_basket%d_state" % k,
+                )
+                for k in range(1, self.no_of_baskets + 1)
+            )
+        )
 
         for channel_attribute in channel_attributes:
             if type(channel_attribute) == tuple:
@@ -176,8 +198,11 @@ class SOLEILCats(Cats90):
                     "tangoname": self.tangoname,
                     "polling": self.polling,
                 },
-                 channel_name_in_device)
-            logging.getLogger("HWR").debug('adding channel %s %s' % (_channel_name, str(channel)))
+                channel_name_in_device,
+            )
+            logging.getLogger("HWR").debug(
+                "adding channel %s %s" % (_channel_name, str(channel))
+            )
             setattr(self, _channel_name, channel)
 
             if "Basket" in _channel_name or "Cassette" in _channel_name:
@@ -187,46 +212,53 @@ class SOLEILCats(Cats90):
             elif "NumLoadedSample" in _channel_name:
                 pass
             else:
-                logging.debug('connecting signal update from %s to %s' % (_channel_name, _update_method_name))
-                #channel_object = self.get_channel_object(_channel_name)
+                logging.debug(
+                    "connecting signal update from %s to %s"
+                    % (_channel_name, _update_method_name)
+                )
+                # channel_object = self.get_channel_object(_channel_name)
                 channel_object = getattr(self, _channel_name)
                 if channel_object is not None:
                     getattr(self, _update_method_name)(channel_object.get_value())
-                    channel_object.connect_signal("update", getattr(self, _update_method_name))
+                    channel_object.connect_signal(
+                        "update", getattr(self, _update_method_name)
+                    )
                 else:
-                    logging.warning('connecting signal update from %s to %s did not work' % (_channel_name, _update_method_name))
+                    logging.warning(
+                        "connecting signal update from %s to %s did not work"
+                        % (_channel_name, _update_method_name)
+                    )
 
         # Create commands
-        command_attributes = \
-            (
-                ("Load", "put"),
-                ("Unload", "get"),
-                ("ChainedLoad", "getput"),
-                "Abort",
-                ("ScanSample", "barcode"),
-                "PowerOn",
-                "PowerOff",
-                "RegulOn",
-                "RegulOff",
-                "Reset",
-                "Back",
-                "Safe",
-                "Home",
-                ("Dry", "dry"),
-                ("DrySoak", "dry_soak"),
-                "Soak",
-                ("ResetParameters", "reset_parameters"),
-                ("ClearMemory", "clear_memory"),
-                ("AckSampleMemory", "ack_sample_memory"),
-                "OpenTool",
-                "ToolCal",
-                "OpenLid1",
-                ("OpenLid2", "home_openlid2"),
-                "OpenLid3",
-                "CloseLid1",
-                "CloseLid2",
-                "CloseLid3"
-            )
+        command_attributes = (
+            ("Load", "put"),
+            ("Unload", "get"),
+            ("ChainedLoad", "getput"),
+            "Abort",
+            ("ScanSample", "barcode"),
+            "PowerOn",
+            "PowerOff",
+            "RegulOn",
+            "RegulOff",
+            "Reset",
+            "Back",
+            "Safe",
+            "Home",
+            ("Dry", "dry"),
+            ("DrySoak", "dry_soak"),
+            "Soak",
+            ("ResetParameters", "reset_parameters"),
+            ("ClearMemory", "clear_memory"),
+            ("AckSampleMemory", "ack_sample_memory"),
+            "OpenTool",
+            "ToolCal",
+            "OpenLid1",
+            ("OpenLid2", "home_openlid2"),
+            "OpenLid3",
+            "CloseLid1",
+            "CloseLid2",
+            "CloseLid3",
+        )
 
         for command_attribute in command_attributes:
             if type(command_attribute) == tuple:
@@ -262,7 +294,9 @@ class SOLEILCats(Cats90):
                     channel = self.basket_channels[basket_index]
                     channel.connect_signal("update", self.cats_basket_presence_changed)
             else:  # new device server with global CassettePresence attribute
-                self._chnBasketPresence.connect_signal("update", self.cats_baskets_changed)
+                self._chnBasketPresence.connect_signal(
+                    "update", self.cats_baskets_changed
+                )
 
         # Read other XML properties
         read_datamatrix = self.get_property("read_datamatrix")
@@ -278,11 +312,15 @@ class SOLEILCats(Cats90):
             pass
 
         try:
-            self.archive_directory = "%s/mount" % HWR.beamline.session.get_archive_directory()
+            self.archive_directory = (
+                "%s/mount" % HWR.beamline.session.get_archive_directory()
+            )
         except:
             self.archive_directory = None
 
-        self.mount = mount(-1, -1, directory=self.archive_directory, wash=False, cats_api=self.cats_api)
+        self.mount = mount(
+            -1, -1, directory=self.archive_directory, wash=False, cats_api=self.cats_api
+        )
 
     def get_basket_list(self):
         basket_list = []
@@ -291,7 +329,7 @@ class SOLEILCats(Cats90):
         for basket in self.get_components():
             if isinstance(basket, Basket):
                 basket._name = dewar_content[k]
-                k+=1
+                k += 1
                 basket_list.append(basket)
         return basket_list
 
@@ -319,7 +357,9 @@ class SOLEILCats(Cats90):
             elif self.basket_types[i] == BASKET_UNIPUCK:
                 basket = UnipuckBasket(self, i + 1)
             else:
-                basket = SoleilPuck(self, i + 1, samples_num=self.samples_per_basket, parent=self)
+                basket = SoleilPuck(
+                    self, i + 1, samples_num=self.samples_per_basket, parent=self
+                )
 
             self._add_component(basket)
             self.component_by_adddress[basket.get_address()] = basket
@@ -350,7 +390,9 @@ class SOLEILCats(Cats90):
             sample._set_loaded(loaded, _has_been_loaded)
             sample._set_holder_length(spl[4])
 
-        logging.getLogger("HWR").info("initializing contents took %.6f" % (time.time()-_start))
+        logging.getLogger("HWR").info(
+            "initializing contents took %.6f" % (time.time() - _start)
+        )
 
     def _do_update_cats_contents(self, separator="_"):
         """
@@ -405,7 +447,9 @@ class SOLEILCats(Cats90):
 
                 # set the information for all dependent samples
                 for sample_index in range(basket.get_number_of_samples()):
-                    address = Pin.get_sample_address((basket_index + 1), (sample_index + 1), separator=separator)
+                    address = Pin.get_sample_address(
+                        (basket_index + 1), (sample_index + 1), separator=separator
+                    )
                     sample = self._get_by_address(address)
 
                     present = sample.get_container().is_present()
@@ -422,16 +466,21 @@ class SOLEILCats(Cats90):
 
         self._trigger_contents_updated_event()
         self._update_loaded_sample()
-        logging.getLogger("HWR").debug('_update_cats_contents took %.6f' % (time.time() - _start))
-
+        logging.getLogger("HWR").debug(
+            "_update_cats_contents took %.6f" % (time.time() - _start)
+        )
 
     def check_power_on(self):
         if not self._chnPowered.get_value():
-            logging.getLogger().info("CATS power is not enabled. Switching on the arm power ...")
+            logging.getLogger().info(
+                "CATS power is not enabled. Switching on the arm power ..."
+            )
             try:
                 self.cats_api.on()
             except:
-                logging.getLogger('HWR').info('in powerOn exception %s' % traceback.format_exc())
+                logging.getLogger("HWR").info(
+                    "in powerOn exception %s" % traceback.format_exc()
+                )
 
     def load(self, separator="_", sample=None, wait=True):
         """
@@ -444,15 +493,15 @@ class SOLEILCats(Cats90):
         """
 
         self._update_state()  # remove software flags like Loading.
-        logging.getLogger().info('in load sample %s' % str(sample))
+        logging.getLogger().info("in load sample %s" % str(sample))
 
-        #element = "%d%s%02d" % (loc[0], separator, loc[1])
-        #log.info("mount_sample %s" % element)
+        # element = "%d%s%02d" % (loc[0], separator, loc[1])
+        # log.info("mount_sample %s" % element)
 
-        #self.assert_not_charging()
-        #self.check_power_on()
+        # self.assert_not_charging()
+        # self.check_power_on()
         location = sample
-        logging.getLogger('HWR').info('load, location %s' % str(location))
+        logging.getLogger("HWR").info("load, location %s" % str(location))
 
         if type(location) == str:
             puck, sample = map(int, location.split(separator))
@@ -460,12 +509,17 @@ class SOLEILCats(Cats90):
             puck, sample = location
 
         lid = (puck - 1) / self.no_of_lids + 1
-        sample_in_lid = ((puck - 1) % self.no_of_lids) * self.samples_per_basket + sample
+        sample_in_lid = (
+            (puck - 1) % self.no_of_lids
+        ) * self.samples_per_basket + sample
         lid = int(lid)
         sample_in_lid = int(sample_in_lid)
-        logging.getLogger('HWR').info('load, puck %d, sample %d (lid: %d, sample in lid: %d)' % (puck, sample, lid, sample_in_lid))
+        logging.getLogger("HWR").info(
+            "load, puck %d, sample %d (lid: %d, sample in lid: %d)"
+            % (puck, sample, lid, sample_in_lid)
+        )
 
-        #self.cats_api.getput(lid, sample_in_lid, wait=True)
+        # self.cats_api.getput(lid, sample_in_lid, wait=True)
 
         mpuck, msample = self.cats_api.get_mounted_puck_and_sample()
         wash = mpuck == puck and msample == sample
@@ -474,13 +528,13 @@ class SOLEILCats(Cats90):
         self.mount.puck = puck
         self.mount.sample = sample
         self.mount.directory = self.get_mount_directory()
-        self.mount.unload=False
+        self.mount.unload = False
         self.mount.wash = wash
         self.mount.set_name_pattern()
         self.mount.execute()
 
-        #mnt = mount(puck, sample, directory=directory, wash=wash, cats_api=self.cats_api)
-        #mnt.execute()
+        # mnt = mount(puck, sample, directory=directory, wash=wash, cats_api=self.cats_api)
+        # mnt.execute()
 
         self._trigger_info_changed_event()
         return self.mount.get_success()
@@ -494,7 +548,7 @@ class SOLEILCats(Cats90):
         return directory
 
     def unload(self, sample_slot=None, wait=True):
-        logging.getLogger().info('in unload')
+        logging.getLogger().info("in unload")
         cur_puck, cur_sample = self.cats_api.get_mounted_puck_and_sample()
         self.mount.timestamp = time.time()
         self.mount.puck = cur_puck
@@ -520,21 +574,19 @@ class SOLEILCats(Cats90):
         self.cats_loaded_num = loadedSampleNum
 
         if -1 not in [loadedSampleLid, loadedSampleNum]:
-            basket, sample = self.cats_api.get_mounted_puck_and_sample(lid=loadedSampleLid, sample=loadedSampleNum)
+            basket, sample = self.cats_api.get_mounted_puck_and_sample(
+                lid=loadedSampleLid, sample=loadedSampleNum
+            )
             address = "%d%s%02d" % (basket, separator, sample)
             new_sample = self._get_by_address(address)
         else:
             basket, sample = None, None
             new_sample = None
-            address="None"
+            address = "None"
 
+        logging.getLogger("HWR").debug("Updating loaded sample %s" % (address))
 
-        logging.getLogger("HWR").debug(
-            "Updating loaded sample %s" % (address)
-        )
-
-        logging.getLogger("HWR").debug(
-            "about to call get_loaded_sample")
+        logging.getLogger("HWR").debug("about to call get_loaded_sample")
 
         old_sample = self.get_loaded_sample(puck=basket, sample=sample)
 
@@ -549,7 +601,6 @@ class SOLEILCats(Cats90):
             )
 
         if old_sample != new_sample:
-
             if old_sample is not None:
                 loaded = False
                 has_been_loaded = True
@@ -567,52 +618,63 @@ class SOLEILCats(Cats90):
             ):
                 self._trigger_loaded_sample_changed_event(new_sample)
                 self._trigger_info_changed_event()
-        #self.update_info()
+        # self.update_info()
         self._trigger_info_changed_event()
-        logging.getLogger('HWR').debug('_update_loaded_sample took %.4f' % (time.time() - _start))
+        logging.getLogger("HWR").debug(
+            "_update_loaded_sample took %.4f" % (time.time() - _start)
+        )
 
     def cats_state_changed(self, value=None):
-        logging.debug('cats_state_changed %s' % value)
+        logging.debug("cats_state_changed %s" % value)
         self.cats_state = value
         self._update_state()
 
     def has_loaded_sample(self):
-        #self._update_loaded_sample()
-        #sample_mounted = self.cats_api.sample_mounted()
+        # self._update_loaded_sample()
+        # sample_mounted = self.cats_api.sample_mounted()
         return self.goniometer.sample_is_loaded()
 
-        #LoadedSample = self._chnNumLoadedSample.get_value()
-        #logging.getLogger('HWR').debug('has_loaded_sample, self.cats_loaded_lid %s, self.cats_loaded_num %s, LoadedSample %s' % (self.cats_loaded_lid, self.cats_loaded_num, LoadedSample))
-        #if self.cats_loaded_lid != -1 or self.cats_loaded_num != -1 or LoadedSample>0:
-            #return True
-        #else:
-            #return False
+        # LoadedSample = self._chnNumLoadedSample.get_value()
+        # logging.getLogger('HWR').debug('has_loaded_sample, self.cats_loaded_lid %s, self.cats_loaded_num %s, LoadedSample %s' % (self.cats_loaded_lid, self.cats_loaded_num, LoadedSample))
+        # if self.cats_loaded_lid != -1 or self.cats_loaded_num != -1 or LoadedSample>0:
+        # return True
+        # else:
+        # return False
 
     def get_loaded_sample_address(self, separator="_", puck=None, sample=None):
         if puck is None or sample is None:
-            logging.getLogger("HWR").info('in get_loaded_sample, querying cats device for NumLoadedSample and LidLoadedSample')
+            logging.getLogger("HWR").info(
+                "in get_loaded_sample, querying cats device for NumLoadedSample and LidLoadedSample"
+            )
             loadedSampleNum = int(self._chnNumLoadedSample.get_value())
             loadedSampleLid = int(self._chnLidLoadedSample.get_value())
-            logging.getLogger("HWR").info('NumLoadedSample %d, LidLoadedSample %d' % (loadedSampleNum, loadedSampleLid))
-            puck, sample = self.cats_api.get_mounted_puck_and_sample(lid=loadedSampleLid, sample=loadedSampleNum)
-            #try:
-                #puck, sample = self.lidsample_to_basketsample(
-                    #loadedSampleLid, loadedSampleNum
-                #)
-                #if loadedSampleLid is None or loadedSampleLid is None:
-                    #logging.getLogger("HWR").info('in get_loaded_sample, querying cats_api get_mounted_puck_and_sample')
-                    #puck, sample = self.cats_api.get_mounted_puck_and_sample()
-                    #logging.getLogger("HWR").info('sample %d, puck %d' % (sample, puck))
-            #except:
-                 #puck, sample = divmod(loadedSampleNum, 16)
-                 #puck, sample = puck+10, sample
+            logging.getLogger("HWR").info(
+                "NumLoadedSample %d, LidLoadedSample %d"
+                % (loadedSampleNum, loadedSampleLid)
+            )
+            puck, sample = self.cats_api.get_mounted_puck_and_sample(
+                lid=loadedSampleLid, sample=loadedSampleNum
+            )
+            # try:
+            # puck, sample = self.lidsample_to_basketsample(
+            # loadedSampleLid, loadedSampleNum
+            # )
+            # if loadedSampleLid is None or loadedSampleLid is None:
+            # logging.getLogger("HWR").info('in get_loaded_sample, querying cats_api get_mounted_puck_and_sample')
+            # puck, sample = self.cats_api.get_mounted_puck_and_sample()
+            # logging.getLogger("HWR").info('sample %d, puck %d' % (sample, puck))
+            # except:
+            # puck, sample = divmod(loadedSampleNum, 16)
+            # puck, sample = puck+10, sample
 
-        address = '%d%s%02d' % (puck, separator, sample)
+        address = "%d%s%02d" % (puck, separator, sample)
         return address
 
     def get_loaded_sample(self, separator="_", puck=None, sample=None):
-        address = self.get_loaded_sample_address(separator=separator, puck=puck, sample=sample)
-        logging.getLogger("HWR").info('in get_loaded_sample, address %s' % address)
+        address = self.get_loaded_sample_address(
+            separator=separator, puck=puck, sample=sample
+        )
+        logging.getLogger("HWR").info("in get_loaded_sample, address %s" % address)
         return self.get_component_by_address(address)
 
     def assert_not_charging(self):
@@ -620,10 +682,9 @@ class SOLEILCats(Cats90):
         Raises:
             (Exception): If sample changer is not charging
         """
-        #if self.state == SampleChangerState.Charging:
+        # if self.state == SampleChangerState.Charging:
         if self.cats_running:
             raise Exception("Sample Changer is in Charging mode")
-
 
     ### from CatsMaint
     ################################################################################
@@ -735,8 +796,8 @@ class SOLEILCats(Cats90):
         :returns: None
         :rtype: None
         """
-        #tool = self.get_current_tool()
-        #self._cmdDrySoak([str(tool), str(self.soak_lid)])
+        # tool = self.get_current_tool()
+        # self._cmdDrySoak([str(tool), str(self.soak_lid)])
         self.cats_api.dry_and_soak2()
 
     def _do_set_on_diff(self, sample):
@@ -793,7 +854,7 @@ class SOLEILCats(Cats90):
         else:
             self._cmdPowerOff()
 
-        #self.do_state_action("power", state)
+        # self.do_state_action("power", state)
 
     def _do_enable_regulation(self):
         """
@@ -844,7 +905,7 @@ class SOLEILCats(Cats90):
         :returns: None
         :rtype: None
         """
-        logging.debug('_do_lid3_state state %s' % state)
+        logging.debug("_do_lid3_state state %s" % state)
         if state:
             self._execute_server_task(self._cmdOpenLid3)
         else:
@@ -915,7 +976,7 @@ class SOLEILCats(Cats90):
         self.emit("barcodeChanged", (value,))
 
     def _update_state(self, value=None, value2=None):
-        logging.debug('_update_state %s, %s' % (value, value2))
+        logging.debug("_update_state %s, %s" % (value, value2))
         self._state = value
         self._update_global_state()
 
@@ -944,21 +1005,21 @@ class SOLEILCats(Cats90):
 
     def get_global_state(self):
         """
-           Update clients with a global state that
-           contains different:
+        Update clients with a global state that
+        contains different:
 
-           - first param (state_dict):
-               collection of state bits
+        - first param (state_dict):
+            collection of state bits
 
-           - second param (cmd_state):
-               list of command identifiers and the
-               status of each of them True/False
-               representing whether the command is
-               currently available or not
+        - second param (cmd_state):
+            list of command identifiers and the
+            status of each of them True/False
+            representing whether the command is
+            currently available or not
 
-           - message
-               a message describing current state information
-               as a string
+        - message
+            a message describing current state information
+            as a string
         """
         _ready = str(self._state) in ("READY", "ON")
 
@@ -999,26 +1060,39 @@ class SOLEILCats(Cats90):
         }
 
         message = self._message
-        logging.debug('get_global_state %s %s %s' % (state_dict, cmd_state, message))
+        logging.debug("get_global_state %s %s %s" % (state_dict, cmd_state, message))
         return state_dict, cmd_state, message
 
     def re_emit_values(self):
-        channel_attributes = \
+        channel_attributes = (
+            ("State", "State", "_update_state"),
+            # ("Status", "Status", "_update_status"),
+            ("Powered", "Powered", "_update_powered_state"),
+            ("PathRunning", "PathRunning", "_update_running_state"),
+            ("NumSampleOnDiff", "NumLoadedSample", "_update_loaded_sample"),
+            # ("LidSampleOnDiff", "LidLoadedSample", "_update_loaded_sample"),
+            ("Barcode", "SampleBarcode", "_update_barcode"),
+            ("di_AllLidsClosed", "AllLidsClosed", "_update_global_state"),
+            ("Message", "Message", "_update_message"),
+            ("LN2Regulating", "LN2RegulationDewar1", "_update_regulation_state"),
+            ("Tool", "CurrentTool", "_update_tool_state"),
+        )
+        channel_attributes += tuple(
             (
-                ("State", "State", "_update_state"),
-                #("Status", "Status", "_update_status"),
-                ("Powered", "Powered", "_update_powered_state"),
-                ("PathRunning", "PathRunning", "_update_running_state"),
-                ("NumSampleOnDiff", "NumLoadedSample", "_update_loaded_sample"),
-                #("LidSampleOnDiff", "LidLoadedSample", "_update_loaded_sample"),
-                ("Barcode", "SampleBarcode", "_update_barcode"),
-                ("di_AllLidsClosed", "AllLidsClosed", "_update_global_state"),
-                ("Message", "Message", "_update_message"),
-                ("LN2Regulating", "LN2RegulationDewar1", "_update_regulation_state"),
-                ("Tool", "CurrentTool","_update_tool_state")
+                ("di_Lid%dOpen" % k, "lid%d_state" % k, "_update_lid%d_state" % k)
+                for k in range(1, self.no_of_lids + 1)
             )
-        channel_attributes += tuple((("di_Lid%dOpen" % k, "lid%d_state" % k, "_update_lid%d_state" % k) for k in range(1, self.no_of_lids+1)))
-        channel_attributes += tuple((("di_Cassette%dPresence" % k, "Basket%dState" % k, "_update_basket%d_state" % k) for k in range(1, self.no_of_baskets+1)))
+        )
+        channel_attributes += tuple(
+            (
+                (
+                    "di_Cassette%dPresence" % k,
+                    "Basket%dState" % k,
+                    "_update_basket%d_state" % k,
+                )
+                for k in range(1, self.no_of_baskets + 1)
+            )
+        )
 
         for channel_attribute in channel_attributes:
             if type(channel_attribute) == tuple:
@@ -1043,13 +1117,16 @@ class SOLEILCats(Cats90):
                 if channel_object is not None:
                     getattr(self, _update_method_name)(channel_object.get_value())
                 else:
-                    logging.info('connecting signal update from %s to %s did not work' % (_channel_name, _update_method_name))
+                    logging.info(
+                        "connecting signal update from %s to %s did not work"
+                        % (_channel_name, _update_method_name)
+                    )
 
     def get_cmd_info(self):
-        """ return information about existing commands for this object
-           the information is organized as a list
-           with each element contains
-           [ cmd_name,  display_name, category ]
+        """return information about existing commands for this object
+        the information is organized as a list
+        with each element contains
+        [ cmd_name,  display_name, category ]
         """
         """ [cmd_id, cmd_display_name, nb_args, cmd_category, description ] """
         cmd_list = [
@@ -1108,7 +1185,6 @@ class SOLEILCats(Cats90):
         return ret
 
     def send_command(self, cmd_name, args=None):
-
         #
         lid = 1
         toolcal = 0
@@ -1147,4 +1223,3 @@ class SOLEILCats(Cats90):
             traceback.print_exc()
             msg = exc[0].desc
             raise Exception(msg)
-

@@ -42,7 +42,7 @@ __license__ = "LGPLv3+"
 
 DEFAULT_VELOCITY = 100
 DEFAULT_LIMITS = (-10000, 10000)
-DEFAULT_VALUE = 0.
+DEFAULT_VALUE = 0.0
 DEFAULT_WRAP_RANGE = None
 
 
@@ -54,7 +54,7 @@ class MotorMockup(ActuatorMockup, AbstractMotor):
     def __init__(self, name):
         AbstractMotor.__init__(self, name)
         self._wrap_range = None
-        self.direction = 1.
+        self.direction = 1.0
 
     def init(self):
         """Initialisation method"""

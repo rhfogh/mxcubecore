@@ -460,7 +460,9 @@ class Sample(TaskNode):
         self.lims_location = _lims
         self.location = _lims
 
-        self.loc_str = str(self.lims_location[0]) + separator + str(self.lims_location[1])
+        self.loc_str = (
+            str(self.lims_location[0]) + separator + str(self.lims_location[1])
+        )
 
         if hasattr(lims_sample, "containerCode"):
             self.container_code = str(lims_sample.containerCode)
@@ -472,13 +474,12 @@ class Sample(TaskNode):
         else:
             self.diffraction_plan = lims_sample.get("diffractionPlan")
 
-        acronym =  self.crystals[0].protein_acronym
+        acronym = self.crystals[0].protein_acronym
         name = self.name
         if name and acronym:
             self.set_name("-".join([acronym, name]))
         else:
             self.set_name(name or acronym or "")
-
 
     def set_from_dict(self, p):
         self.code = p.get("code", "")
@@ -559,7 +560,7 @@ class Basket(TaskNode):
     def set_name(self, name):
         self.name = str(name)
         loc = self.location[0]
-        name = name.strip('%s: ' % loc)
+        name = name.strip("%s: " % loc)
         _name = name
         self.dewar_content.set_puck_name(int(loc), name)
         self.name = name
@@ -1570,7 +1571,7 @@ class PathTemplate(object):
         return prefix
 
     def get_image_file_name(self, suffix=None):
-        if self.precision != '0':
+        if self.precision != "0":
             template = "%s_%s_%%" + str(self.precision) + "d.%s"
         else:
             template = "%s_%s_%s"
@@ -1636,7 +1637,7 @@ class PathTemplate(object):
                 "PathTemplate (ALBA) - archive_directory is %s" % archive_directory
             )
         elif HWR.beamline.session.synchrotron_name == "SOLEIL":
-            archive_directory = self.directory.replace('RAW_DATA', 'ARCHIVE')
+            archive_directory = self.directory.replace("RAW_DATA", "ARCHIVE")
         else:
             directory = self.directory[len(PathTemplate.base_directory) :]
             folders = directory.split("/")
@@ -1911,7 +1912,9 @@ class CentredPosition(object):
             self.set_diffractometer_motor_names(list(motor_dict.keys()))
 
     def as_dict(self):
-        self.log.info(f"CentredPosition.DIFFRACTOMETER_MOTOR_NAMES {CentredPosition.DIFFRACTOMETER_MOTOR_NAMES}")
+        self.log.info(
+            f"CentredPosition.DIFFRACTOMETER_MOTOR_NAMES {CentredPosition.DIFFRACTOMETER_MOTOR_NAMES}"
+        )
 
         ad = {}
         try:
@@ -1920,6 +1923,7 @@ class CentredPosition(object):
                     ad[motor_name] = getattr(self, motor_name)
         except:
             import traceback
+
             traceback.print_exc()
         return ad
 
@@ -1941,8 +1945,7 @@ class CentredPosition(object):
     def __eq__(self, cpos):
         eq = []
         for i, motor_name in enumerate(CentredPosition.DIFFRACTOMETER_MOTOR_NAMES):
-
-            if not hasattr(cpos, motor_name) or not hasattr(self, motor_name) :
+            if not hasattr(cpos, motor_name) or not hasattr(self, motor_name):
                 continue
 
             self_pos = getattr(self, motor_name)
@@ -2119,7 +2122,9 @@ class GphlWorkflow(TaskNode):
             summary["strategy_variant"] = self.strategy_options.get(
                 "variant", "not set"
             )
-        summary["detector_distance"] = self.detector_setting.axisSettings.get("Distance")
+        summary["detector_distance"] = self.detector_setting.axisSettings.get(
+            "Distance"
+        )
         summary["orientation_count"] = len(self.goniostat_translations)
         summary["characterisation_dose"] = self.characterisation_dose
         summary["dose_per_repetition"] = self.acquisition_dose

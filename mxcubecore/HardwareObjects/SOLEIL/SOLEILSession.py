@@ -4,8 +4,8 @@ import logging
 import re
 import Session
 
-class SOLEILSession(Session.Session):
 
+class SOLEILSession(Session.Session):
     def __init__(self, *args, **kwargs):
         Session.Session.__init__(self, *args, **kwargs)
         self.username = ""
@@ -23,9 +23,9 @@ class SOLEILSession(Session.Session):
             self["file_info"].get_property("base_directory"), ispyb_base
         )
         try:
-            project_number = re.findall('.*/published-data/(\d*)/.*', path)[0]
+            project_number = re.findall(".*/published-data/(\d*)/.*", path)[0]
             print("project_number %s" % project_number)
-            path = path.replace('published-data/%s' % project_number, 'published-data')
+            path = path.replace("published-data/%s" % project_number, "published-data")
         except:
             pass
         return path
@@ -34,32 +34,43 @@ class SOLEILSession(Session.Session):
         return True
 
     def set_user_info(self, username, user_id=None, group_id=None, projuser=None):
-        self.log.info('set_user_info: %s, %s, %s, %s' % (username, user_id, group_id, projuser))
-        if username == '':
+        self.log.info(
+            "set_user_info: %s, %s, %s, %s" % (username, user_id, group_id, projuser)
+        )
+        if username == "":
             self.log.info("User %s logged out. " % (self.username,))
         else:
-            self.log.info("User %s logged in. gid=%s / uid=%s / projuser %s" % (username, group_id, user_id, projuser))
+            self.log.info(
+                "User %s logged in. gid=%s / uid=%s / projuser %s"
+                % (username, group_id, user_id, projuser)
+            )
 
         self.username = username
         self.group_id = group_id
         self.user_id = user_id
         if projuser != None:
-           self.projuser = projuser
+            self.projuser = projuser
         else:
-           self.projuser = username
+            self.projuser = username
 
-    def set_proposal(self, code="", number="", proposal_id="", session_id=1, bag_ldaplogin=""):
+    def set_proposal(
+        self, code="", number="", proposal_id="", session_id=1, bag_ldaplogin=""
+    ):
         self.proposal_code = code
-        self.proposal_number = number #'20191314'
+        self.proposal_number = number  #'20191314'
         self.proposal_id = proposal_id
         self.session_id = session_id
         self.bag_ldaplogin = bag_ldaplogin
 
-        self.log.info("setting proposal to %s, %s, %s" % \
-                   (self.proposal_code, self.proposal_number, self.bag_ldaplogin))
+        self.log.info(
+            "setting proposal to %s, %s, %s"
+            % (self.proposal_code, self.proposal_number, self.bag_ldaplogin)
+        )
 
         # username should be ldap username. ldap can give more info
-        username = "%s" % (self.proposal_number,) #(os.path.join(self.proposal_number, bag_ldaplogin),)
+        username = "%s" % (
+            self.proposal_number,
+        )  # (os.path.join(self.proposal_number, bag_ldaplogin),)
 
         self.set_user_info(username)
 
@@ -77,6 +88,7 @@ class SOLEILSession(Session.Session):
                 login = os.getlogin()
             except OSError:
                 import pwd
+
                 login = pwd.getpwuid(os.getuid()).pw_name
             return login
 
@@ -106,12 +118,25 @@ class SOLEILSession(Session.Session):
                 start_time = time.strftime("%Y-%m-%d", _local_time)
 
         if self.is_inhouse():
-            directory = os.path.join(self.base_directory, self.get_proposal_number(), start_time)
+            directory = os.path.join(
+                self.base_directory, self.get_proposal_number(), start_time
+            )
         else:
-            if self.get_proposal_number().isdigit() and self.bag_ldaplogin != "" and len(self.get_proposal_number()) > 8:
-                directory = os.path.join(self.base_directory, self.get_proposal_number()[:8], self.bag_ldaplogin, start_time)
+            if (
+                self.get_proposal_number().isdigit()
+                and self.bag_ldaplogin != ""
+                and len(self.get_proposal_number()) > 8
+            ):
+                directory = os.path.join(
+                    self.base_directory,
+                    self.get_proposal_number()[:8],
+                    self.bag_ldaplogin,
+                    start_time,
+                )
             else:
-                directory = os.path.join(self.base_directory, self.get_proposal_number(), start_time)
+                directory = os.path.join(
+                    self.base_directory, self.get_proposal_number(), start_time
+                )
 
         return directory
 
@@ -129,11 +154,10 @@ class SOLEILSession(Session.Session):
         return thedir
 
     def get_ruche_info(self, path):
-
         if self.is_inhouse(self.username):
-           usertype = "soleil"
+            usertype = "soleil"
         else:
-           usertype = "users"
+            usertype = "users"
 
         basedir = os.path.dirname(path)
         ruchepath = basedir.replace(
@@ -155,14 +179,15 @@ class SOLEILSession(Session.Session):
 
 def test():
     from mxcubecore import HardwareRepository as HWR
-    #hwr_directory = '/usr/local/bin/mxcube_local/ExampleFiles/HardwareObjects.xml/soleil_px2/singleton_objects'
+
+    # hwr_directory = '/usr/local/bin/mxcube_local/ExampleFiles/HardwareObjects.xml/soleil_px2/singleton_objects'
     hwr = HWR.get_hardware_repository()
     hwr.connect()
 
     sess = HWR.beamline.session
 
     sess.set_user_info("mx2014", "143301", "14330", "20100023")
-    #path = "/927bis/ccd/2015_Run2/visitor/mx2014/px2/20150120/ARCHIVE/mx2014/mx2014_2_4.snapshot.jpeg"
+    # path = "/927bis/ccd/2015_Run2/visitor/mx2014/px2/20150120/ARCHIVE/mx2014/mx2014_2_4.snapshot.jpeg"
     path = "/nfs/data3/2020_Run1/20200018/2020-02-06/ARCHIVE/MUS81/MUS81-CD027556_A05-3_AD026A-03/MUS81-CD027556_A05-3_AD026A-03_1_1.snapshot.jpeg"
     ispyb_path = sess.path_to_ispyb(path)
     print(path)
@@ -170,6 +195,7 @@ def test():
     print(ispyb_path)
 
     print(sess.get_ruche_info(path))
+
 
 if __name__ == "__main__":
     test()

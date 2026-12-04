@@ -17,15 +17,15 @@
 #  You should have received a copy of the GNU Lesser General Public License
 #  along with MXCuBE. If not, see <http://www.gnu.org/licenses/>.
 
-#from mxcubecore.BaseHardwareObjects import HardwareObject
+# from mxcubecore.BaseHardwareObjects import HardwareObject
 from mxcubecore.HardwareObjects.abstract.AbstractShutter import AbstractShutter
 
 import logging
 import traceback
 
+
 class SOLEILSafetyShutter(AbstractShutter):
     def __init__(self, name):
-
         super().__init__(name)
 
         self.pss = None
@@ -48,8 +48,8 @@ class SOLEILSafetyShutter(AbstractShutter):
     def getShutterState(self):
         logging.debug(" shutter is %s " % str(self.shutter))
 
-        #if self.pss.getWagoState() != "ready":
-            #return "disabled"
+        # if self.pss.getWagoState() != "ready":
+        # return "disabled"
 
         if self.shutter is None:
             return "unknown"
@@ -81,7 +81,6 @@ class SOLEILSafetyShutter(AbstractShutter):
             return
         self.shutter._set_value(self.VALUES.CLOSED)
 
-
     def get_value(self):
         if self._is_open():
             value = self.VALUES.OPEN
@@ -91,7 +90,7 @@ class SOLEILSafetyShutter(AbstractShutter):
         return value
 
     def _is_open(self):
-        return self.shutter.get_value().name.lower() == 'open'
+        return self.shutter.get_value().name.lower() == "open"
 
     def _is_closed(self):
         return not self.is_open()
@@ -103,4 +102,3 @@ class SOLEILSafetyShutter(AbstractShutter):
             (bool): True if open, False otherwise.
         """
         return True
-

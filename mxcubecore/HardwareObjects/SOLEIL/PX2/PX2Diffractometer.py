@@ -67,7 +67,8 @@ try:
     from oav_camera import oav_camera as camera
     from scan_and_align import scan_and_align
     from optical_alignment import optical_alignment
-    #from anneal import anneal as anneal_procedure
+
+    # from anneal import anneal as anneal_procedure
     from diffraction_tomography import diffraction_tomography
     from history_saver import get_jpegs_from_arrays
 
@@ -78,7 +79,7 @@ except ModuleNotFoundError:
         oav_camera as camera,
         optical_alignment,
         scan_and_align,
-        #anneal as anneal_procedure,
+        # anneal as anneal_procedure,
         diffraction_tomography,
         get_jpegs_from_arrays,
     )
@@ -87,8 +88,8 @@ except ModuleNotFoundError:
 __credits__ = ["SOLEIL"]
 __category__ = "General"
 
-class PX2Diffractometer(AbstractDiffractometer):
 
+class PX2Diffractometer(AbstractDiffractometer):
     motor_name_mapping = [
         ("AlignmentX", "phix"),
         ("AlignmentY", "phiy"),
@@ -102,12 +103,8 @@ class PX2Diffractometer(AbstractDiffractometer):
         ("beam_y", "beam_y"),
     ]
 
-    md_to_mxcube = dict(
-        [(key, value) for key, value in motor_name_mapping]
-    )
-    mxcube_to_md = dict(
-        [(value, key) for key, value in motor_name_mapping]
-    )
+    md_to_mxcube = dict([(key, value) for key, value in motor_name_mapping])
+    mxcube_to_md = dict([(value, key) for key, value in motor_name_mapping])
 
     def __init__(self, name):
         super().__init__(name)
@@ -131,9 +128,9 @@ class PX2Diffractometer(AbstractDiffractometer):
         self.click_angles = np.array([0, +45, +180 - 30, 180 + 30, -45])
         self.user_click_x = -1
         self.user_click_y = -1
-        self.beam_position = [680., 512.]
+        self.beam_position = [680.0, 512.0]
         self.centring_method = "Circle"
-        self.zoom_centre = {"x": 0., "y": 0.}
+        self.zoom_centre = {"x": 0.0, "y": 0.0}
 
     def init(self):
         super().init()
@@ -235,10 +232,11 @@ class PX2Diffractometer(AbstractDiffractometer):
         directory=None,
         directory_template="%s/manual_optical_alignment",
     ):
-
         timestamp = time.time()
         if name_pattern is None:
-            name_pattern = f"double_click_{self.get_name_pattern_complement(start=timestamp)}"
+            name_pattern = (
+                f"double_click_{self.get_name_pattern_complement(start=timestamp)}"
+            )
         if directory is None:
             try:
                 directory = "%s/opti" % HWR.beamline.session.get_archive_directory()
@@ -248,21 +246,22 @@ class PX2Diffractometer(AbstractDiffractometer):
         if omega is None:
             omega = self.goniometer.get_omega_position()
 
-        save_click_command = "click_saver.py -x %.2f -y %.2f -o %.2f -d %s -n %s -t %.3f &" % (
-            x,
-            y,
-            omega,
-            directory,
-            name_pattern,
-            timestamp,
+        save_click_command = (
+            "click_saver.py -x %.2f -y %.2f -o %.2f -d %s -n %s -t %.3f &"
+            % (
+                x,
+                y,
+                omega,
+                directory,
+                name_pattern,
+                timestamp,
+            )
         )
 
         self.log.info("save_click_command: %s" % save_click_command)
         os.system(save_click_command)
 
-
     def move_to_beam(self, x, y, omega=None, save=True):
-
         if save:
             self.save_click(x, y)
 
@@ -283,10 +282,14 @@ class PX2Diffractometer(AbstractDiffractometer):
         along_shift *= y_pixel_size_mm
         self.log.info(f"shift mm {orthogonal_shift} {along_shift}")
 
-        aligned_position = self.goniometer.get_aligned_position_from_shift_and_reference_position(orthogonal_shift, along_shift, omega=omega)
+        aligned_position = (
+            self.goniometer.get_aligned_position_from_shift_and_reference_position(
+                orthogonal_shift, along_shift, omega=omega
+            )
+        )
 
         self.log.info(f"aligned_position\n{aligned_position}")
-        #self.goniometer.set_position(aligned_position)
+        # self.goniometer.set_position(aligned_position)
         self._move(aligned_position)
 
     def _move(self, aligned_position):
@@ -301,7 +304,9 @@ class PX2Diffractometer(AbstractDiffractometer):
     def set_user_click(self, x, y):
         self.user_clicked_event.set((x, y))
 
-    def acquire_clicks(self, n_clicks, click_angles, name_pattern, directory, save=True):
+    def acquire_clicks(
+        self, n_clicks, click_angles, name_pattern, directory, save=True
+    ):
         _start = time.time()
         vertical_clicks = []
         horizontal_clicks = []
@@ -322,7 +327,7 @@ class PX2Diffractometer(AbstractDiffractometer):
                     x,
                     y,
                     omega=omega,
-                    name_pattern=f"{name_pattern}_omega_{omega:.2f}_click_{k+1}",
+                    name_pattern=f"{name_pattern}_omega_{omega:.2f}_click_{k + 1}",
                     directory=directory,
                 )
             vertical_clicks.append(y)
@@ -339,8 +344,17 @@ class PX2Diffractometer(AbstractDiffractometer):
 
             self.log.info("click %d %f %f %f" % (k + 1, omega, x, y))
 
-        self.log.info(f"all {n_clicks} clicks acquired in {time.time() - _start:.4f} seconds")
-        return vertical_clicks, horizontal_clicks, vertical_discplacements, horizontal_displacements, omegas, calibrations
+        self.log.info(
+            f"all {n_clicks} clicks acquired in {time.time() - _start:.4f} seconds"
+        )
+        return (
+            vertical_clicks,
+            horizontal_clicks,
+            vertical_discplacements,
+            horizontal_displacements,
+            omegas,
+            calibrations,
+        )
 
     def prepare_centring(self, use_frontlight=False, use_backlight=True, start=None):
         name_pattern = f"manu_{self.get_name_pattern_complement(start=start)}"
@@ -360,7 +374,6 @@ class PX2Diffractometer(AbstractDiffractometer):
         return name_pattern, directory
 
     def get_nclicks_and_angles(self, n_clicks):
-
         if isinstance(self.nclicks, int) and self.nclicks >= 3:
             n_clicks = self.nclicks
 
@@ -369,7 +382,7 @@ class PX2Diffractometer(AbstractDiffractometer):
         )
 
         if self.step is None:
-            self.step = 360. / n_clicks
+            self.step = 360.0 / n_clicks
 
         current_omega = self.goniometer.get_omega_position()
         if self.click_angles is not None and len(self.click_angles) == n_clicks:
@@ -377,7 +390,7 @@ class PX2Diffractometer(AbstractDiffractometer):
         else:
             click_angles = []
             for click in range(n_clicks):
-                click_angles.append(current_omega + click*self.step)
+                click_angles.append(current_omega + click * self.step)
 
         return n_clicks, click_angles
 
@@ -429,7 +442,6 @@ class PX2Diffractometer(AbstractDiffractometer):
             r *= 1.0e-3
             v = {"c": c, "r": r, "alpha": alpha}
 
-
         center_along_omega = np.mean(along_displacements)
 
         d_sampx = centringx_direction * r * np.sin(alpha)
@@ -474,7 +486,9 @@ class PX2Diffractometer(AbstractDiffractometer):
         self.log.info("starting manual centring PX2Diffractometer")
         _start = time.time()
 
-        name_pattern, directory = self.prepare_centring(use_frontlight=use_frontlight, use_backlight=use_backlight, start=_start)
+        name_pattern, directory = self.prepare_centring(
+            use_frontlight=use_frontlight, use_backlight=use_backlight, start=_start
+        )
 
         n_clicks, click_angles = self.get_nclicks_and_angles(n_clicks)
 
@@ -484,9 +498,25 @@ class PX2Diffractometer(AbstractDiffractometer):
         self.oa.start_run_time = time.time()
         self.oa.innermost_start_time = time.time()
 
-        vertical_clicks, horizontal_clicks, vertical_discplacements, horizontal_displacements, omegas, calibrations = self.acquire_clicks(n_clicks, click_angles, name_pattern, directory, save=save)
-        print('these are the clicks ...')
-        print(vertical_clicks, horizontal_clicks, vertical_discplacements, horizontal_displacements, omegas, calibrations)
+        (
+            vertical_clicks,
+            horizontal_clicks,
+            vertical_discplacements,
+            horizontal_displacements,
+            omegas,
+            calibrations,
+        ) = self.acquire_clicks(
+            n_clicks, click_angles, name_pattern, directory, save=save
+        )
+        print("these are the clicks ...")
+        print(
+            vertical_clicks,
+            horizontal_clicks,
+            vertical_discplacements,
+            horizontal_displacements,
+            omegas,
+            calibrations,
+        )
         self.oa.innermost_end_time = time.time()
         self.oa.end_run_time = time.time()
         self.oa.vertical_clicks = vertical_clicks
@@ -504,16 +534,18 @@ class PX2Diffractometer(AbstractDiffractometer):
         reference_position = self.goniometer.get_aligned_position()
         angles = np.radians(omegas)
 
-        result_position, ortho_model, along_model, move_vector_dictionary = get_result_position(
-            orthogonal_displacements,
-            omegas,
-            reference_position,
-            along_displacements=along_displacements,
-            alignmenty_direction=alignmenty_direction,
-            alignmentz_direction=alignmentz_direction,
-            centringx_direction=centringx_direction,
-            centringy_direction=centringy_direction,
-            filename=f"{os.path.join(directory, name_pattern)}_alignment_overview.png",
+        result_position, ortho_model, along_model, move_vector_dictionary = (
+            get_result_position(
+                orthogonal_displacements,
+                omegas,
+                reference_position,
+                along_displacements=along_displacements,
+                alignmenty_direction=alignmenty_direction,
+                alignmentz_direction=alignmentz_direction,
+                centringx_direction=centringx_direction,
+                centringy_direction=centringy_direction,
+                filename=f"{os.path.join(directory, name_pattern)}_alignment_overview.png",
+            )
         )
 
         result_position["Omega"] = click_angles[0]
@@ -527,7 +559,10 @@ class PX2Diffractometer(AbstractDiffractometer):
             "input and analysis in manual_centring took %.3f seconds" % duration
         )
 
-        [d_sampx, d_sampy, d_y, d_z] = [move_vector_dictionary[key] for key in ["CentringX", "CentringY", "AlignmentY", "AlignmentZ"]]
+        [d_sampx, d_sampy, d_y, d_z] = [
+            move_vector_dictionary[key]
+            for key in ["CentringX", "CentringY", "AlignmentY", "AlignmentZ"]
+        ]
         results = {
             "vertical_clicks": vertical_clicks,
             "horizontal_clicks": horizontal_clicks,
@@ -637,7 +672,6 @@ class PX2Diffractometer(AbstractDiffractometer):
         super().accept_centring()
         self.goniometer.save_position()
 
-
     def beam_position_check(self):
         # logging.getLogger("user_level_log").info("Going to check the beam position")
         logging.getLogger("user_level_log").info(
@@ -646,7 +680,7 @@ class PX2Diffractometer(AbstractDiffractometer):
         return
         # self.bpc(wait=False)
 
-    #@task
+    # @task
     def bpc(self):
         # log = logging.getLogger("user_level_log")
         return
@@ -702,7 +736,7 @@ class PX2Diffractometer(AbstractDiffractometer):
         gevent.sleep(duration)
         self._move(aligned_position)
 
-    #@task
+    # @task
     def show_excenter_finished_dialog(self, scan_length=0.1, step=90.0, parent=None):
         if parent is not None:
             qt_import.QMessageBox.warning(
@@ -712,7 +746,7 @@ class PX2Diffractometer(AbstractDiffractometer):
                 qt_import.QMessageBox.Ok,
             )
 
-    #@task
+    # @task
     def excenter(
         self,
         scan_length=0.40,
@@ -725,7 +759,6 @@ class PX2Diffractometer(AbstractDiffractometer):
         name_pattern="excenter",
         parent=None,
     ):
-
         timestamp = time.time()
         try:
             element = self.get_element()
@@ -775,18 +808,16 @@ class PX2Diffractometer(AbstractDiffractometer):
 
         experiment.execute()
 
-        #execute_line = '/usr/local/experimental_methods/diffraction_tomography.py -d %s -n %s -y %.2f -a "%s" -A -C -D' % (
-        #directory,
-        #name_pattern,
-        #scan_length,
-        #angles,
-        #)
+        # execute_line = '/usr/local/experimental_methods/diffraction_tomography.py -d %s -n %s -y %.2f -a "%s" -A -C -D' % (
+        # directory,
+        # name_pattern,
+        # scan_length,
+        # angles,
+        # )
 
-        #os.system(execute_line)
+        # os.system(execute_line)
 
-        execute_line = (
-            f"/usr/local/conda/envs/murko_3.11/bin/python /usr/local/experimental_methods/shape_from_diffraction_tomography.py -d {directory} -n {name_pattern} -M {method} -D &"
-        )
+        execute_line = f"/usr/local/conda/envs/murko_3.11/bin/python /usr/local/experimental_methods/shape_from_diffraction_tomography.py -d {directory} -n {name_pattern} -M {method} -D &"
 
         self.log.info("excenter angles %s" % angles)
         self.log.info("excenter line %s" % execute_line)
@@ -794,7 +825,9 @@ class PX2Diffractometer(AbstractDiffractometer):
         os.system(execute_line)
         logging.getLogger("user_level_log").info("X-ray centring finished successfully")
         logging.getLogger("user_level_log").info("Sample moved to optimal position")
-        logging.getLogger("user_level_log").warning("You may proceed with data collection")
+        logging.getLogger("user_level_log").warning(
+            "You may proceed with data collection"
+        )
         if parent is not None:
             qt_import.QMessageBox.warning(
                 parent,

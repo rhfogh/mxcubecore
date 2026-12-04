@@ -34,6 +34,7 @@ import gevent
 
 try:
     from transmission import transmission
+
     tr = transmission()
 except:
     pass
@@ -162,6 +163,7 @@ try:
     from speech import speech
 except ModuleNotFoundError:
     from experimental_methods import speech
+
 
 class ISPyBClient(ISPyBAbstractLIMS, HardwareObject, speech):
     """
@@ -392,7 +394,6 @@ class ISPyBClient(ISPyBAbstractLIMS, HardwareObject, speech):
 
     @trace
     def get_proposal_by_username(self, username):
-
         proposal_code = ""
         proposal_number = 0
 
@@ -444,8 +445,10 @@ class ISPyBClient(ISPyBAbstractLIMS, HardwareObject, speech):
                 lab = {}
 
             try:
-                res_sessions = self._collection.service.findSessionsByProposalAndBeamLine(
-                    proposal_code, proposal_number, os.environ["SMIS_BEAMLINE_NAME"]
+                res_sessions = (
+                    self._collection.service.findSessionsByProposalAndBeamLine(
+                        proposal_code, proposal_number, os.environ["SMIS_BEAMLINE_NAME"]
+                    )
                 )
                 sessions = []
 
@@ -550,8 +553,10 @@ class ISPyBClient(ISPyBAbstractLIMS, HardwareObject, speech):
 
                     lab = {}
                 try:
-                    res_sessions = self._collection.service.findSessionsByProposalAndBeamLine(
-                        proposal_code, proposal_number, self.beamline_name
+                    res_sessions = (
+                        self._collection.service.findSessionsByProposalAndBeamLine(
+                            proposal_code, proposal_number, self.beamline_name
+                        )
                     )
                     sessions = []
 
@@ -609,7 +614,6 @@ class ISPyBClient(ISPyBAbstractLIMS, HardwareObject, speech):
 
     @trace
     def get_proposal_by_username(self, username):
-
         proposal_code = ""
         proposal_number = 0
 
@@ -661,8 +665,10 @@ class ISPyBClient(ISPyBAbstractLIMS, HardwareObject, speech):
                 lab = {}
 
             try:
-                res_sessions = self._collection.service.findSessionsByProposalAndBeamLine(
-                    proposal_code, proposal_number, self.beamline_name
+                res_sessions = (
+                    self._collection.service.findSessionsByProposalAndBeamLine(
+                        proposal_code, proposal_number, self.beamline_name
+                    )
                 )
                 sessions = []
 
@@ -710,7 +716,6 @@ class ISPyBClient(ISPyBAbstractLIMS, HardwareObject, speech):
         """
 
         if self._shipping:
-
             try:
                 person = self._shipping.service.findPersonBySessionIdLocalContact(
                     session_id
@@ -757,9 +762,7 @@ class ISPyBClient(ISPyBAbstractLIMS, HardwareObject, speech):
         if self.authServerType == "ldap":
             logging.getLogger("HWR").debug("LDAP login")
             ok, msg = self.ldap_login(login_name, psd, ldap_connection)
-            logging.getLogger("HWR").debug(
-                "searching for user %s" % login_name
-            )
+            logging.getLogger("HWR").debug("searching for user %s" % login_name)
         elif self.authServerType == "ispyb":
             logging.getLogger("HWR").debug("ISPyB login")
             ok, msg = self._ispybLogin(login_name, psd)
@@ -810,7 +813,11 @@ class ISPyBClient(ISPyBAbstractLIMS, HardwareObject, speech):
         session = todays_session["session"]
         session["is_inhouse"] = todays_session["is_inhouse"]
         todays_session_id = session.get("sessionId", None)
-        local_contact = self.get_session_local_contact(todays_session_id) if todays_session_id else {}
+        local_contact = (
+            self.get_session_local_contact(todays_session_id)
+            if todays_session_id
+            else {}
+        )
 
         return {
             "status": {"code": "ok", "msg": msg},
@@ -907,7 +914,7 @@ class ISPyBClient(ISPyBAbstractLIMS, HardwareObject, speech):
             "is_inhouse": is_inhouse,
         }
 
-    #@trace
+    # @trace
     def store_data_collection(self, *args, **kwargs):
         try:
             return self._store_data_collection(*args, **kwargs)
@@ -919,7 +926,6 @@ class ISPyBClient(ISPyBAbstractLIMS, HardwareObject, speech):
             # (not a fatal error), but display exception still
             logging.exception("Could not store data collection")
             return (0, 0, 0)
-
 
     @trace
     def _store_data_collection(self, mx_collection, bl_config=None):
@@ -1015,7 +1021,6 @@ class ISPyBClient(ISPyBAbstractLIMS, HardwareObject, speech):
         """
         blSetupId = None
         if self._collection:
-
             session = {}
 
             try:
@@ -1047,7 +1052,6 @@ class ISPyBClient(ISPyBAbstractLIMS, HardwareObject, speech):
 
         return blSetupId
 
-
     #####@in_greenlet
     @trace
     def update_data_collection(self, mx_collection, wait=False):
@@ -1060,7 +1064,7 @@ class ISPyBClient(ISPyBAbstractLIMS, HardwareObject, speech):
 
         :returns: None
         """
-        logging.debug('mx_collection %s' % mx_collection)
+        logging.debug("mx_collection %s" % mx_collection)
         if self._disabled:
             return
 
@@ -1100,7 +1104,7 @@ class ISPyBClient(ISPyBAbstractLIMS, HardwareObject, speech):
         :param sample_dict: A dictonary with the properties for the entry.
         :type sample_dict: dict
         """
-        logging.debug('update_bl_sample %s' % str(bl_sample))
+        logging.debug("update_bl_sample %s" % str(bl_sample))
         if self._disabled:
             return {}
 
@@ -1178,7 +1182,6 @@ class ISPyBClient(ISPyBAbstractLIMS, HardwareObject, speech):
         :type location: tuple
         """
         for sample_ref in sample_ref_list:
-
             if code and location:
                 if (
                     sample_ref.code == code
@@ -1204,8 +1207,10 @@ class ISPyBClient(ISPyBAbstractLIMS, HardwareObject, speech):
 
         if self._tools_ws:
             try:
-                response_samples = self._tools_ws.service.findSampleInfoLightForProposal(
-                    proposal_id, self.beamline_name
+                response_samples = (
+                    self._tools_ws.service.findSampleInfoLightForProposal(
+                        proposal_id, self.beamline_name
+                    )
                 )
 
                 response_samples = [
@@ -1257,8 +1262,10 @@ class ISPyBClient(ISPyBAbstractLIMS, HardwareObject, speech):
                 sample_references.append(sample_reference)
 
             try:
-                response_samples = self._tools_ws.service.findSampleInfoLightForProposal(
-                    proposal_id, self.beamline_name
+                response_samples = (
+                    self._tools_ws.service.findSampleInfoLightForProposal(
+                        proposal_id, self.beamline_name
+                    )
                 )
 
             except WebFault as e:
@@ -1380,7 +1387,6 @@ class ISPyBClient(ISPyBAbstractLIMS, HardwareObject, speech):
         """
 
         if self._tools_ws:
-
             try:
                 result = self._tools_ws.service.findBLSample(bl_sample_id)
             except WebFault as e:
@@ -1407,7 +1413,6 @@ class ISPyBClient(ISPyBAbstractLIMS, HardwareObject, speech):
         :rtype: int
         """
         if self._collection:
-
             try:
                 # The old API used date formated strings and the new
                 # one uses DateTime objects.
@@ -1492,7 +1497,6 @@ class ISPyBClient(ISPyBAbstractLIMS, HardwareObject, speech):
         :rtype: dict
         """
         if self._collection:
-
             status = {"energyScanId": -1}
 
             try:
@@ -1509,9 +1513,9 @@ class ISPyBClient(ISPyBAbstractLIMS, HardwareObject, speech):
                 except KeyError:
                     pass
 
-                status[
-                    "energyScanId"
-                ] = self._collection.service.storeOrUpdateEnergyScan(energyscan_dict)
+                status["energyScanId"] = (
+                    self._collection.service.storeOrUpdateEnergyScan(energyscan_dict)
+                )
 
             except WebFault:
                 logging.getLogger("ispyb_client").exception(
@@ -1528,9 +1532,7 @@ class ISPyBClient(ISPyBAbstractLIMS, HardwareObject, speech):
 
     @trace
     def associate_bl_sample_and_energy_scan(self, entry_dict):
-
         if self._collection:
-
             try:
                 result = self._collection.service.storeBLSampleHasEnergyScan(
                     entry_dict["energyScanId"], entry_dict["blSampleId"]
@@ -1560,7 +1562,6 @@ class ISPyBClient(ISPyBAbstractLIMS, HardwareObject, speech):
         :rtype: dict
         """
         if self._collection:
-
             try:
                 dc_response = self._collection.service.findDataCollection(
                     data_collection_id
@@ -1587,9 +1588,7 @@ class ISPyBClient(ISPyBAbstractLIMS, HardwareObject, speech):
 
     @trace
     def get_data_collection_id(self, dc_dict):
-
         if self._collection.service:
-
             try:
                 dc = self._collection.service.findDataCollectionFromImageDirectoryAndImagePrefixAndNumber(
                     dc_dict["directory"], dc_dict["prefix"], dc_dict["run_number"]
@@ -1656,7 +1655,6 @@ class ISPyBClient(ISPyBAbstractLIMS, HardwareObject, speech):
         status = {"xfeFluorescenceSpectrumId": -1}
 
         if self._collection:
-
             try:
                 if isinstance(xfespectrum_dict["startTime"], string_types):
                     xfespectrum_dict["startTime"] = datetime.strptime(
@@ -1670,10 +1668,10 @@ class ISPyBClient(ISPyBAbstractLIMS, HardwareObject, speech):
                     xfespectrum_dict["startTime"] = xfespectrum_dict["startTime"]
                     xfespectrum_dict["endTime"] = xfespectrum_dict["endTime"]
 
-                status[
-                    "xfeFluorescenceSpectrumId"
-                ] = self._collection.service.storeOrUpdateXFEFluorescenceSpectrum(
-                    xfespectrum_dict
+                status["xfeFluorescenceSpectrumId"] = (
+                    self._collection.service.storeOrUpdateXFEFluorescenceSpectrum(
+                        xfespectrum_dict
+                    )
                 )
 
             except WebFault:
@@ -1759,8 +1757,7 @@ class ISPyBClient(ISPyBAbstractLIMS, HardwareObject, speech):
             return group_id
 
     def _store_data_collection_group(self, group_data):
-        """
-        """
+        """ """
         group_id = self._collection.service.storeOrUpdateDataCollectionGroup(group_data)
 
         return group_id
@@ -1823,8 +1820,10 @@ class ISPyBClient(ISPyBAbstractLIMS, HardwareObject, speech):
 
                     # sessions
                     try:
-                        res_sessions = self._collection.service.findSessionsByProposalAndBeamLine(
-                            proposal_code, proposal_number, self.beamline_name
+                        res_sessions = (
+                            self._collection.service.findSessionsByProposalAndBeamLine(
+                                proposal_code, proposal_number, self.beamline_name
+                            )
                         )
                         sessions = []
                         for session in res_sessions:
@@ -1865,19 +1864,22 @@ class ISPyBClient(ISPyBAbstractLIMS, HardwareObject, speech):
 
     @trace
     def store_autoproc_program(self, autoproc_program_dict):
-        """
-        """
+        """ """
         autoproc_program_id = None
         try:
-            autoproc_program_id = self._autoproc_ws.service.storeOrUpdateAutoProcProgram(
-                processingPrograms=autoproc_program_dict["processing_programs"],
-                processingStatus=1,  # make correct
-                processingStartTime=datetime.strptime(
-                    autoproc_program_dict["processing_start_time"], "%Y-%m-%d %H:%M:%S"
-                ),
-                processingEndTime=datetime.strptime(
-                    autoproc_program_dict["processing_end_time"], "%Y-%m-%d %H:%M:%S"
-                ),
+            autoproc_program_id = (
+                self._autoproc_ws.service.storeOrUpdateAutoProcProgram(
+                    processingPrograms=autoproc_program_dict["processing_programs"],
+                    processingStatus=1,  # make correct
+                    processingStartTime=datetime.strptime(
+                        autoproc_program_dict["processing_start_time"],
+                        "%Y-%m-%d %H:%M:%S",
+                    ),
+                    processingEndTime=datetime.strptime(
+                        autoproc_program_dict["processing_end_time"],
+                        "%Y-%m-%d %H:%M:%S",
+                    ),
+                )
             )
         except Exception as e:
             msg = "Could not store autoprocessing program in lims: " + str(e)
@@ -1906,8 +1908,7 @@ class ISPyBClient(ISPyBAbstractLIMS, HardwareObject, speech):
 
     @trace
     def _store_workflow(self, info_dict):
-        """
-        """
+        """ """
         if self._disabled:
             return None, None, None
 
@@ -1992,8 +1993,7 @@ class ISPyBClient(ISPyBAbstractLIMS, HardwareObject, speech):
 
     @trace
     def store_image_quality_indicators(self, image_dict):
-        """Stores image quality indicators
-        """
+        """Stores image quality indicators"""
         quality_ind_id = -1
         quality_ind_dict = {
             "imageId": image_dict["image_id"],
@@ -2005,8 +2005,10 @@ class ISPyBClient(ISPyBAbstractLIMS, HardwareObject, speech):
             "method1Res": image_dict["spots_resolution"],
         }
         try:
-            quality_ind_id = self._autoproc_ws.service.storeOrUpdateImageQualityIndicators(
-                quality_ind_dict
+            quality_ind_id = (
+                self._autoproc_ws.service.storeOrUpdateImageQualityIndicators(
+                    quality_ind_dict
+                )
             )
         except Exception as e:
             msg = "Could not store image quality indicators in lims: " + str(e)
@@ -2289,7 +2291,7 @@ class ISPyBValueFactory:
         Ceates a dataCollectionWS3VO from mx_collect_dict.
         :rtype: dataCollectionWS3VO
         """
-        logging.info('mx_collect_dict %s' % mx_collect_dict)
+        logging.info("mx_collect_dict %s" % mx_collect_dict)
         if len(mx_collect_dict["oscillation_sequence"]) != 1:
             raise ISPyBArgumentError(
                 "ISPyBServer: number of oscillations"
@@ -2298,7 +2300,6 @@ class ISPyBValueFactory:
         data_collection = None
 
         try:
-
             data_collection = ws_client.factory.create("ns0:dataCollectionWS3VO")
         except Exception:
             raise
@@ -2423,11 +2424,12 @@ class ISPyBValueFactory:
             pass
 
         try:
-            data_collection.synchrotronMode = "4/4" # mx_collect_dict["synchrotronMode"]
+            data_collection.synchrotronMode = (
+                "4/4"  # mx_collect_dict["synchrotronMode"]
+            )
             data_collection.flux = mx_collect_dict["flux"]
         except KeyError as diag:
             pass
-
 
         try:
             data_collection.wavelength = mx_collect_dict["wavelength"]
@@ -2436,18 +2438,24 @@ class ISPyBValueFactory:
 
         try:
             current_transmission = tr.get_transmission()
-            logging.debug(f'transmission from mx_collect_dict {mx_collect_dict["transmission"]}')
-            logging.debug(f'transmission from transmission object instance {current_transmission}')
-            data_collection.transmission = current_transmission  # mx_collect_dict["transmission"]
+            logging.debug(
+                f"transmission from mx_collect_dict {mx_collect_dict['transmission']}"
+            )
+            logging.debug(
+                f"transmission from transmission object instance {current_transmission}"
+            )
+            data_collection.transmission = (
+                current_transmission  # mx_collect_dict["transmission"]
+            )
         except KeyError:
             pass
 
-        #try:
-            #data_collection.undulatorGap1 = mx_collect_dict["undulatorGap1"]
-            #data_collection.undulatorGap2 = mx_collect_dict["undulatorGap2"]
-            #data_collection.undulatorGap3 = mx_collect_dict["undulatorGap3"]
-        #except KeyError:
-            #pass
+        # try:
+        # data_collection.undulatorGap1 = mx_collect_dict["undulatorGap1"]
+        # data_collection.undulatorGap2 = mx_collect_dict["undulatorGap2"]
+        # data_collection.undulatorGap3 = mx_collect_dict["undulatorGap3"]
+        # except KeyError:
+        # pass
 
         try:
             data_collection.xtalSnapshotFullPath1 = mx_collect_dict[

@@ -26,18 +26,24 @@ from mxcubecore.HardwareObjects import QtGraphicsLib as GraphicsLib
 from mxcubecore.utils import qt_import
 
 from goniometer import goniometer
+
 __credits__ = ["MXCuBE collaboration"]
 __category__ = "Graphics"
 
-class SOLEILQtGraphicsManager(QtGraphicsManager):
 
+class SOLEILQtGraphicsManager(QtGraphicsManager):
     def __init__(self, name):
         super().__init__(name)
 
         self.log = logging.getLogger("HWR")
         self.goniometer = goniometer()
-        self.omega_reference_par = {"motor_name": "phiz", "position": 0.0, "camera_axis": "x", "direction": 1}
-        self.beam_position = [680., 512.]
+        self.omega_reference_par = {
+            "motor_name": "phiz",
+            "position": 0.0,
+            "camera_axis": "x",
+            "direction": 1,
+        }
+        self.beam_position = [680.0, 512.0]
 
     def init(self):
         super().init()
@@ -49,21 +55,18 @@ class SOLEILQtGraphicsManager(QtGraphicsManager):
                 self.diffractometer_phase_changed,
             )
 
-
     def image_clicked(self, x, y):
-        logging.getLogger("user_level_log").info(
-            f"Centring click at x:{x}, y:{y}"
-        )
+        logging.getLogger("user_level_log").info(f"Centring click at x:{x}, y:{y}")
         self.diffractometer_hwobj.set_user_click(x, y)
-
 
     def move_to_beam(self, x: float, y: float):
         self.diffractometer_hwobj.move_to_beam(x, y)
 
-
     def start_manual_centring(self):
         self.in_centring_state = True
-        self.current_centring_procedure = gevent.spawn(self.diffractometer_hwobj.manual_centring)
+        self.current_centring_procedure = gevent.spawn(
+            self.diffractometer_hwobj.manual_centring
+        )
         self.current_centring_procedure.link(self.manual_centring_done)
 
     def manual_centring_done(self, centring_procedure):
@@ -85,13 +88,13 @@ class SOLEILQtGraphicsManager(QtGraphicsManager):
     def realign_beam(self):
         self.diffractometer_hwobj.beam_position_check()
 
-    def anneal(self, time=1.):
+    def anneal(self, time=1.0):
         self.diffractometer_hwobj.anneal(time=time)
 
     def excenter(
         self,
         scan_length=0.40,
-        step=45.,
+        step=45.0,
         dozor=True,
         colspot=False,
         along=False,
@@ -109,11 +112,11 @@ class SOLEILQtGraphicsManager(QtGraphicsManager):
     def show_excenter_finished_dialog(self, scan_length=0.40, step=90.0, parent=None):
         if parent is not None:
             qt_import.QMessageBox.warning(
-                            parent,
-                            "Success!",
-                            "Sample moved to optimal position\nplease, proceed with the data collection.",
-                            qt_import.QMessageBox.Ok,
-                        )
+                parent,
+                "Success!",
+                "Sample moved to optimal position\nplease, proceed with the data collection.",
+                qt_import.QMessageBox.Ok,
+            )
 
     def save_click(self, x, y):
         return self.diffractometer_hwobj.save_click(x, y)
@@ -127,7 +130,9 @@ class SOLEILQtGraphicsManager(QtGraphicsManager):
         :param pixels_per_mm: two floats for scaling
         :type pixels_per_mm: list with two floats
         """
-        self.log.info(f"diffractometer_pixels_per_mm_changed {pixels_per_mm} {optional}")
+        self.log.info(
+            f"diffractometer_pixels_per_mm_changed {pixels_per_mm} {optional}"
+        )
 
         if type(pixels_per_mm) in (list, tuple):
             if pixels_per_mm != self.pixels_per_mm:
@@ -169,8 +174,8 @@ class SOLEILQtGraphicsManager(QtGraphicsManager):
 
         horizontal_shift = x - self.beam_position[0]
 
-        #calibration = self.camera.get_calibration()
-        #self.pixels_per_mm_y, self.pixels_per_mm_x = 1.0 / calibration
+        # calibration = self.camera.get_calibration()
+        # self.pixels_per_mm_y, self.pixels_per_mm_x = 1.0 / calibration
 
         vertical_shift /= self.pixels_per_mm_y
         horizontal_shift /= self.pixels_per_mm_x
@@ -207,10 +212,14 @@ class SOLEILQtGraphicsManager(QtGraphicsManager):
         centered_point["CentringX"] -= centringx_shift
         centered_point["CentringY"] += centringy_shift
 
-        self.log.info("get_centered_point_from_coord, centered_point: %s " % str(centered_point))
+        self.log.info(
+            "get_centered_point_from_coord, centered_point: %s " % str(centered_point)
+        )
         # centered_point['Omega'] += 90.
         pos = self.translate_from_md_to_mxcube(centered_point)
 
-        self.log.info("get_centered_point_from_coord, translated to pos: %s " % str(pos))
+        self.log.info(
+            "get_centered_point_from_coord, translated to pos: %s " % str(pos)
+        )
 
         return pos

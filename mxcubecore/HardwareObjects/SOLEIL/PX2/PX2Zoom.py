@@ -20,13 +20,13 @@
 
 from mxcubecore.HardwareObjects.ExporterNState import ExporterNState
 
-class PX2Zoom(ExporterNState):
 
+class PX2Zoom(ExporterNState):
     def _update_value(self, value):
         value = self.value_to_enum(value)
         super().update_value(value)
         self.emit("valueChanged", value)
         self.emit(
             "predefinedPositionChanged",
-            (value, 0.),
+            (value, 0.0),
         )

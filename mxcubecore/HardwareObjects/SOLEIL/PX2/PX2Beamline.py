@@ -29,10 +29,10 @@ from useful_routines import DEFAULT_BROKER_PORT
 
 from mxcubecore.HardwareObjects.Beamline import Beamline
 
-class PX2Beamline(Beamline, speech):
 
+class PX2Beamline(Beamline, speech):
     def __init__(self, name):
         Beamline.__init__(self, name)
-        speech.__init__(self, port=DEFAULT_BROKER_PORT, service="beamline", verbose=False)
-
-
+        speech.__init__(
+            self, port=DEFAULT_BROKER_PORT, service="beamline", verbose=False
+        )

@@ -40,4 +40,3 @@ class MicrodiffLight(ExporterMotor):
         self.update_state(self.STATES.BUSY)
         self.motor_position_chan.set_value(value)
         self.update_state(self.STATES.READY)
-

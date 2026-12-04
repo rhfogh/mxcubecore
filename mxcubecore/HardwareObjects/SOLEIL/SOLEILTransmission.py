@@ -28,8 +28,8 @@ try:
 except ModuleNotFoundError:
     from experimental_methods import transmission
 
-class SOLEILTransmission(AbstractTransmission):
 
+class SOLEILTransmission(AbstractTransmission):
     def __init__(self, name):
         AbstractTransmission.__init__(self, name)
 
@@ -45,15 +45,15 @@ class SOLEILTransmission(AbstractTransmission):
         self.v_gap_channel = self.get_channel_object("v_gap")
         self.v_state_channel = self.get_channel_object("v_state")
 
-        self.h_gap_channel.connect_signal('update', self.value_changed)
-        self.h_state_channel.connect_signal('update', self.state_changed)
-        self.v_gap_channel.connect_signal('update', self.value_changed)
-        self.v_state_channel.connect_signal('update', self.state_changed)
+        self.h_gap_channel.connect_signal("update", self.value_changed)
+        self.h_state_channel.connect_signal("update", self.state_changed)
+        self.v_gap_channel.connect_signal("update", self.value_changed)
+        self.v_state_channel.connect_signal("update", self.state_changed)
 
         self.re_emit_values()
 
     def state_changed(self, state):
-        if str(state) == 'STANDBY':
+        if str(state) == "STANDBY":
             self._state = self.STATES.READY
         else:
             self._state = self.STATES.BUSY
@@ -69,7 +69,7 @@ class SOLEILTransmission(AbstractTransmission):
 
     def _set_value(self, value):
         gevent.spawn(self.transmission.set_transmission, value)
-        #self.transmission.set_transmission(value)
+        # self.transmission.set_transmission(value)
         self.update_state(self.STATES.READY)
 
     def get_value(self):
@@ -81,4 +81,3 @@ class SOLEILTransmission(AbstractTransmission):
 
     def is_ready(self):
         return self.get_state() in [self.STATES.READY]
-

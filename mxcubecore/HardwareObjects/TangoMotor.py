@@ -30,6 +30,7 @@ __credits__ = ["DESY P11"]
 __license__ = "LGPLv3+"
 __category__ = "Motor"
 
+
 class TangoMotor(AbstractMotor):
     """TangoMotor class defines motor in the Tango control system"""
 
@@ -175,7 +176,6 @@ class TangoMotor(AbstractMotor):
             self.chan_velocity.set_value(value)
 
     def motstate_to_state(self, motstate):
-
         motstate = str(motstate)
 
         if motstate == "ON":
@@ -186,7 +186,7 @@ class TangoMotor(AbstractMotor):
             state = self.STATES.FAULT
         elif motstate == "OFF":
             state = self.STATES.OFF
-        elif motstate == 'STANDBY':
+        elif motstate == "STANDBY":
             state = self.STATES.READY
         else:
             state = self.STATES.UNKNOWN
@@ -262,4 +262,3 @@ class TangoMotor(AbstractMotor):
         :return:
         """
         return "TangoMotor"
-

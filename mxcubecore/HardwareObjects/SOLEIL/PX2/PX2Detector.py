@@ -24,8 +24,8 @@ from mxcubecore.HardwareObjects.mockup.DetectorMockup import DetectorMockup
 from resolution import resolution, resolution_mockup
 from speaking_beam_center import speaking_beam_center as beam_center
 
-class PX2Detector(DetectorMockup):
 
+class PX2Detector(DetectorMockup):
     def __init__(self, name):
         super().__init__(name)
 
@@ -33,9 +33,8 @@ class PX2Detector(DetectorMockup):
         super().init()
 
         self.bc = beam_center()
-        self._beam_centre = self.bc.get_beam_center() #(xval, yval)
+        self._beam_centre = self.bc.get_beam_center()  # (xval, yval)
 
     def get_beam_position(self, distance=None, wavelength=None):
         self._beam_centre = self.bc.get_beam_center(wavelength=wavelength, ts=distance)
         return self._beam_centre
-

@@ -34,6 +34,7 @@ differ from the default ones.
   Use the global application state instead of the motor state.
   <use_global_state>False</use_global_state>
 """
+
 import logging
 import math
 import sys

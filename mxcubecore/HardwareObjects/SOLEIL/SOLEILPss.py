@@ -4,6 +4,7 @@ import time
 from mxcubecore.BaseHardwareObjects import HardwareObject
 from PyTango import DeviceProxy
 
+
 class SOLEILPss(HardwareObject):
     states = {0: "not ready", 1: "ready"}
 

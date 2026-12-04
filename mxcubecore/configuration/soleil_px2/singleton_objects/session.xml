@@ -1,8 +1,8 @@
-<object class="SOLEILSession" role="session">  
+<object class="SOLEILSession" role="session">
     <synchrotron_name>SOLEIL</synchrotron_name>
     <endstation_name>px2</endstation_name>
     <beamline_name>PROXIMA2A</beamline_name>
-        
+
     <proposals>
         <proposal>
                 <code>ifx</code>

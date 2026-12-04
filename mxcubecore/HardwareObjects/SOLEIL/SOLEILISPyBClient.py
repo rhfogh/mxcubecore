@@ -1,5 +1,6 @@
 import logging
 import os
+
 try:
     import urllib2 as urllib
 except ImportError:
@@ -84,11 +85,8 @@ class SOLEILISPyBClient(ISPyBClient):
         logging.info("   - using http_proxy = %s " % os.environ["http_proxy"])
 
         try:
-
             if self.ws_root:
-                logging.debug(
-                    "attempting to connect to %s" % self.ws_root
-                )
+                logging.debug("attempting to connect to %s" % self.ws_root)
 
                 try:
                     self._shipping = self._wsdl_shipping_client()
@@ -170,7 +168,9 @@ class SOLEILISPyBClient(ISPyBClient):
         url = ws_root + urlbase
         loc = ws_root + locbase
 
-        ws_client = Client(url, transport=trans, timeout=_TIMEOUT, location=loc, cache=None)
+        ws_client = Client(
+            url, transport=trans, timeout=_TIMEOUT, location=loc, cache=None
+        )
 
         return ws_client
 
@@ -212,7 +212,9 @@ class SOLEILISPyBClient(ISPyBClient):
         Ceates a dataCollectionWS3VO from mx_collect_dict.
         :rtype: dataCollectionWS3VO
         """
-        logging.debug('from_data_collect_parameters mx_collect_dict %s' % mx_collect_dict)
+        logging.debug(
+            "from_data_collect_parameters mx_collect_dict %s" % mx_collect_dict
+        )
         if len(mx_collect_dict["oscillation_sequence"]) != 1:
             raise ISPyBArgumentError(
                 "ISPyBServer: number of oscillations"
@@ -221,7 +223,6 @@ class SOLEILISPyBClient(ISPyBClient):
         data_collection = None
 
         try:
-
             data_collection = ws_client.factory.create("ns0:dataCollectionWS3VO")
         except Exception:
             raise
@@ -436,6 +437,7 @@ class SOLEILISPyBClient(ISPyBClient):
 
         return data_collection
 
+
 def test_hwo(hwo):
     proposal_code = "mx"
     proposal_number = "20100023"
@@ -450,7 +452,9 @@ def test_hwo(hwo):
 
 
 def test():
-    HWR.init_hardware_repository('/usr/local/mxcube_2021/mxcubecore/mxcubecore/configuration/soleil/px2/production')
+    HWR.init_hardware_repository(
+        "/usr/local/mxcube_2021/mxcubecore/mxcubecore/configuration/soleil/px2/production"
+    )
     hwr = HWR.get_hardware_repository()
 
     hwr.connect()
@@ -463,14 +467,14 @@ def test():
     # print 'db.Shipping', db.Shipping
 
     proposal_code = "mx"
-    proposal_number = "20250023" #"20100023"
+    proposal_number = "20250023"  # "20100023"
     proposal_psd = "tisabet"
 
     info = db.get_proposal(proposal_code, proposal_number)  # proposal_number)
     print(info)
 
-    #info = db.login(proposal_number, proposal_psd)
-    #print(info)
+    # info = db.login(proposal_number, proposal_psd)
+    # print(info)
 
 
 if __name__ == "__main__":

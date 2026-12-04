@@ -8,12 +8,13 @@ try:
 except:
     from experimental_methods import energy, monochromator_rx_motor
 
+
 class PX2Energy(EnergyMockup):
     def init(self):
         super(EnergyMockup, self).init()
         self.energy = energy()
-        #self.energy = energy_mockup()
-        #self.monochromator_rx_motor = motor()
+        # self.energy = energy_mockup()
+        # self.monochromator_rx_motor = motor()
         self.monochromator_rx_motor = monochromator_rx_motor()
 
         self.energy_channel = self.get_channel_object("energy")
@@ -73,7 +74,7 @@ class PX2Energy(EnergyMockup):
         self.re_emit_values()
         self.emit("moveEnergyFinished", ())
         logging.getLogger("user_level_log").info("Energy moved to %6.3f keV" % energy)
-        
+
     def set_wavelength(self, wavelength):
         energy = self.get_energy_from_wavelength(wavelength)
         self.set_value(energy)

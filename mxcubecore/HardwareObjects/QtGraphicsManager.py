@@ -131,7 +131,6 @@ class QtGraphicsManager(SampleView):
         self.graphics_move_left_item = None
         self.graphics_magnification_item = None
 
-
     def init(self):
         """Main init function. Initiates all graphics items, hwobjs and
         connects all qt signals to slots.
@@ -206,8 +205,8 @@ class QtGraphicsManager(SampleView):
         self.graphics_view.resizeEvent = self.resizeEvent
 
         if self.diffractometer_hwobj is not None:
-            #pixels_per_mm = self.diffractometer_hwobj.get_pixels_per_mm()
-            #self.diffractometer_pixels_per_mm_changed(pixels_per_mm)
+            # pixels_per_mm = self.diffractometer_hwobj.get_pixels_per_mm()
+            # self.diffractometer_pixels_per_mm_changed(pixels_per_mm)
             # TODO NBNB BROKEN since 20260217 - rhfogh
             # Must be replaced. Meanwhile commented out temporarily
             GraphicsLib.GraphicsItemGrid.set_grid_direction(
@@ -229,11 +228,11 @@ class QtGraphicsManager(SampleView):
                 "centringAccepted",
                 self.create_centring_point,
             )
-            #self.connect(
-                #self.diffractometer_hwobj,
-                #"centringSuccessful",
-                #self.diffractometer_centring_successful,
-            #)
+            # self.connect(
+            # self.diffractometer_hwobj,
+            # "centringSuccessful",
+            # self.diffractometer_centring_successful,
+            # )
             self.connect(
                 self.diffractometer_hwobj,
                 "centringFailed",
@@ -646,9 +645,7 @@ class QtGraphicsManager(SampleView):
             for shape in self.get_shapes():
                 if isinstance(shape, GraphicsLib.GraphicsItemPoint):
                     cpos = shape.get_centred_position()
-                    new_x, new_y = self.motor_positions_to_screen(
-                        cpos.as_dict()
-                    )
+                    new_x, new_y = self.motor_positions_to_screen(cpos.as_dict())
                     shape.set_start_position(new_x, new_y)
                 elif isinstance(shape, GraphicsLib.GraphicsItemGrid):
                     grid_cpos = shape.get_centred_position()
@@ -663,10 +660,8 @@ class QtGraphicsManager(SampleView):
                         if hasattr(grid_cpos, "zoom"):
                             current_cpos.zoom = grid_cpos.zoom
 
-                        center_coord = (
-                            self.motor_positions_to_screen(
-                                grid_cpos.as_dict()
-                            )
+                        center_coord = self.motor_positions_to_screen(
+                            grid_cpos.as_dict()
                         )
                         if center_coord:
                             shape.set_center_coord(center_coord)
@@ -674,11 +669,7 @@ class QtGraphicsManager(SampleView):
                             corner_coord = []
                             for motor_pos in shape.get_motor_pos_corner():
                                 corner_coord.append(
-                                    (
-                                        self.motor_positions_to_screen(
-                                            motor_pos
-                                        )
-                                    )
+                                    (self.motor_positions_to_screen(motor_pos))
                                 )
                             shape.set_corner_coord(corner_coord)
 
@@ -711,9 +702,7 @@ class QtGraphicsManager(SampleView):
         """Phase changed event.
         If PHASE_BEAM then displays a grid on the screen
         """
-        self.graphics_scale_item.set_display_grid(
-            phase.name == "SEE_BEAM"
-        )
+        self.graphics_scale_item.set_display_grid(phase.name == "SEE_BEAM")
 
     def diffractometer_centring_started(self, centring_method, flexible):
         """Method called when centring started as a reply from diffractometer
@@ -737,7 +726,9 @@ class QtGraphicsManager(SampleView):
         :type centring_status: dict
         :emits: centringInProgress
         """
-        logging.getLogger("GUI").debug(f"create_centring_point, state: {centring_state}, status: {centring_status}")
+        logging.getLogger("GUI").debug(
+            f"create_centring_point, state: {centring_state}, status: {centring_status}"
+        )
         p_dict = {}
 
         if "motors" in centring_status and "extraMotors" in centring_status:
@@ -751,9 +742,7 @@ class QtGraphicsManager(SampleView):
         if p_dict:
             cpos = queue_model_objects.CentredPosition(p_dict)
             logging.getLogger("GUI").debug(f"cpos {cpos.as_dict()}")
-            screen_pos = self.motor_positions_to_screen(
-                cpos.as_dict()
-            )
+            screen_pos = self.motor_positions_to_screen(cpos.as_dict())
             point = GraphicsLib.GraphicsItemPoint(
                 cpos, True, screen_pos[0], screen_pos[1]
             )
@@ -761,11 +750,8 @@ class QtGraphicsManager(SampleView):
             cpos.set_index(point.index)
             return point
 
-
     def centring_done(self):
-        """Last stage in centring procedure
-
-        """
+        """Last stage in centring procedure"""
 
         self.set_cursor_busy(False)
         self.set_centring_state(False)
@@ -819,7 +805,9 @@ class QtGraphicsManager(SampleView):
         :param pixels_per_mm: two floats for scaling
         :type pixels_per_mm: list with two floats
         """
-        logging.getLogger("GUI").debug(f"diffractometer_pixels_per_mm_changed {pixels_per_mm} {optional}")
+        logging.getLogger("GUI").debug(
+            f"diffractometer_pixels_per_mm_changed {pixels_per_mm} {optional}"
+        )
 
         if type(pixels_per_mm) in (list, tuple):
             if pixels_per_mm != self.pixels_per_mm:
@@ -1128,9 +1116,7 @@ class QtGraphicsManager(SampleView):
         :type item: QGraphicsLib.GraphicsItem
         """
         if isinstance(item, GraphicsLib.GraphicsItemPoint):
-            self.diffractometer_hwobj.set_value_motors(
-                item.get_centred_position()
-            )
+            self.diffractometer_hwobj.set_value_motors(item.get_centred_position())
 
     def move_item_clicked(self, direction):
         """Moves sample"""
@@ -1739,9 +1725,7 @@ class QtGraphicsManager(SampleView):
             self.emit("infoMsg", "n-click centring")
         else:
             # self.accept_centring()
-            self.move_to_beam(
-                self.beam_position[0], self.beam_position[1]
-            )
+            self.move_to_beam(self.beam_position[0], self.beam_position[1])
 
     def accept_centring(self):
         """Accepts centring"""
@@ -2034,7 +2018,7 @@ class QtGraphicsManager(SampleView):
         if isinstance(view_scale, float):
             self.graphics_view.scale(view_scale, view_scale)
 
-    def set_image_scale(self, image_scale=1., use_scale=False):
+    def set_image_scale(self, image_scale=1.0, use_scale=False):
         """Scales the incoming frame
 
         :param image_scale: image scale

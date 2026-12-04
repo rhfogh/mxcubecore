@@ -20,8 +20,8 @@
 
 from mxcubecore.HardwareObjects.ExporterNState import ExporterNState
 
-class PX2Phase(ExporterNState):
 
+class PX2Phase(ExporterNState):
     def _update_value(self, value):
         value = self.value_to_enum(value)
         super().update_value(value)

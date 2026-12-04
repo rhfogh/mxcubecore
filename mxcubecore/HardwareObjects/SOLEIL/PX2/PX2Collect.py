@@ -80,7 +80,11 @@ except ModuleNotFoundError:
         film,
         fluorescence_spectrum,
         energy_scan,
-        slits1, slits2, slits3, slits5, slits6
+        slits1,
+        slits2,
+        slits3,
+        slits5,
+        slits6,
     )
 
 __copyright__ = """ Copyright © 2017 - 2026 by Global Phasing Ltd. """
@@ -89,14 +93,17 @@ __author__ = "Martin Savko based on CollectEmulator by Rasmus H Fogh"
 
 
 class PX2Collect(CollectMockup, speech):
-
     def __init__(self, name):
         CollectMockup.__init__(self, name)
-        speech.__init__(self, port=DEFAULT_BROKER_PORT, service="collect", verbose=False)
+        speech.__init__(
+            self, port=DEFAULT_BROKER_PORT, service="collect", verbose=False
+        )
 
         self.log = logging.getLogger("HWR")
 
-        self.xe = xray_experiment(directory="/tmp", name_pattern=f"xe_{get_string_from_timestamp()}")
+        self.xe = xray_experiment(
+            directory="/tmp", name_pattern=f"xe_{get_string_from_timestamp()}"
+        )
 
         self.current_dc_parameters = None
         self.osc_id = None
@@ -405,7 +412,6 @@ class PX2Collect(CollectMockup, speech):
         return
 
     def data_collection_hook(self):
-
         parameters = self.current_dc_parameters
 
         for parameter in parameters:
@@ -814,10 +820,12 @@ class PX2Collect(CollectMockup, speech):
                 monitors_dictionary=self.xe.actuators_dictionary,
             )
 
-        self.current_dc_parameters["undulatorGap1"] = experiment.get_undulator_gap_encoder_position()
-        print(10*"\n")
+        self.current_dc_parameters["undulatorGap1"] = (
+            experiment.get_undulator_gap_encoder_position()
+        )
+        print(10 * "\n")
         print("undulatorGap1", self.current_dc_parameters["undulatorGap1"])
-        print(10*"\n")
+        print(10 * "\n")
 
         self.experiment = experiment
 
@@ -877,8 +885,12 @@ class PX2Collect(CollectMockup, speech):
     def translate_position(self, position):
         return HWR.beamline.diffractometer.translate_from_mxcube_to_md(position)
 
-    def set_image_quality_indicators_plot(self, collection_id, directory, name_pattern, cartography_filename, csv_filename):
-        os.system(f"/usr/local/conda/envs/murko_3.11/bin/python /usr/local/experimental_methods/diffraction_experiment_analysis.py -d {directory} -n {name_pattern} &")
+    def set_image_quality_indicators_plot(
+        self, collection_id, directory, name_pattern, cartography_filename, csv_filename
+    ):
+        os.system(
+            f"/usr/local/conda/envs/murko_3.11/bin/python /usr/local/experimental_methods/diffraction_experiment_analysis.py -d {directory} -n {name_pattern} &"
+        )
 
         if HWR.beamline.lims:
             HWR.beamline.lims.set_image_quality_indicators_plot(
