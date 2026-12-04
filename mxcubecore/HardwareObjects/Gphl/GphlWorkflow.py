@@ -1137,7 +1137,7 @@ class GphlWorkflow(HardwareObject):
         )
         energy_tags = (
             data_model.strategy_settings.get("beam_energy_tags")
-            or self.config.settings["default_beam_energy_tag"],
+            or self.config.settings["default_beam_energy_tag"]
         )
 
         grouped_sweeps = []
