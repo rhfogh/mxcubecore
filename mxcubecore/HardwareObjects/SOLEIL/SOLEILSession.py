@@ -57,7 +57,7 @@ class SOLEILSession(Session.Session):
         self, code="", number="", proposal_id="", session_id=1, bag_ldaplogin=""
     ):
         self.proposal_code = code
-        self.proposal_number = number  #'20191314'
+        self.proposal_number = number
         self.proposal_id = proposal_id
         self.session_id = session_id
         self.bag_ldaplogin = bag_ldaplogin
@@ -88,7 +88,6 @@ class SOLEILSession(Session.Session):
                 login = os.getlogin()
             except OSError:
                 import pwd
-
                 login = pwd.getpwuid(os.getuid()).pw_name
             return login
 
@@ -199,3 +198,4 @@ def test():
 
 if __name__ == "__main__":
     test()
+

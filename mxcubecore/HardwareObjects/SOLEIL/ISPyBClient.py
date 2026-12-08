@@ -34,7 +34,6 @@ import gevent
 
 try:
     from transmission import transmission
-
     tr = transmission()
 except:
     pass
@@ -1052,7 +1051,7 @@ class ISPyBClient(ISPyBAbstractLIMS, HardwareObject, speech):
 
         return blSetupId
 
-    #####@in_greenlet
+
     @trace
     def update_data_collection(self, mx_collection, wait=False):
         """

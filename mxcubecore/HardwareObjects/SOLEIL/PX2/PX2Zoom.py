@@ -30,3 +30,6 @@ class PX2Zoom(ExporterNState):
             "predefinedPositionChanged",
             (value, 0.0),
         )
+
+    def get_predefined_positions_list(self):
+        return self.VALUES

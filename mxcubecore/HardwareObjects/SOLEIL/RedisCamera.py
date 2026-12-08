@@ -1,4 +1,4 @@
-#
+# encoding: utf-8
 #  Project: MXCuBE
 #  https://github.com/mxcube
 #
@@ -300,3 +300,4 @@ class RedisCamera(AbstractVideoDevice):
             # self.camera.ExposureTimeAbs = int(exposure_time_value * 1.e6)
         except:
             self.log.exception(traceback.format_exc())
+

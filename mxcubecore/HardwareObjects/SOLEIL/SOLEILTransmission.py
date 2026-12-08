@@ -69,7 +69,6 @@ class SOLEILTransmission(AbstractTransmission):
 
     def _set_value(self, value):
         gevent.spawn(self.transmission.set_transmission, value)
-        # self.transmission.set_transmission(value)
         self.update_state(self.STATES.READY)
 
     def get_value(self):
@@ -81,3 +80,4 @@ class SOLEILTransmission(AbstractTransmission):
 
     def is_ready(self):
         return self.get_state() in [self.STATES.READY]
+

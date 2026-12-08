@@ -70,7 +70,7 @@ class SOLEILCats(Cats90):
     default_no_lids = 3
     baskets_per_lid = 3
     default_samples_per_basket = 16
-    default_no_of_baskets = 12  # 9
+    default_no_of_baskets = 12
     default_basket_type = BASKET_UNIPUCK
     DETECT_PUCKS = True
     default_soak_lid = 2
@@ -618,7 +618,7 @@ class SOLEILCats(Cats90):
             ):
                 self._trigger_loaded_sample_changed_event(new_sample)
                 self._trigger_info_changed_event()
-        # self.update_info()
+        
         self._trigger_info_changed_event()
         logging.getLogger("HWR").debug(
             "_update_loaded_sample took %.4f" % (time.time() - _start)
@@ -630,16 +630,7 @@ class SOLEILCats(Cats90):
         self._update_state()
 
     def has_loaded_sample(self):
-        # self._update_loaded_sample()
-        # sample_mounted = self.cats_api.sample_mounted()
         return self.goniometer.sample_is_loaded()
-
-        # LoadedSample = self._chnNumLoadedSample.get_value()
-        # logging.getLogger('HWR').debug('has_loaded_sample, self.cats_loaded_lid %s, self.cats_loaded_num %s, LoadedSample %s' % (self.cats_loaded_lid, self.cats_loaded_num, LoadedSample))
-        # if self.cats_loaded_lid != -1 or self.cats_loaded_num != -1 or LoadedSample>0:
-        # return True
-        # else:
-        # return False
 
     def get_loaded_sample_address(self, separator="_", puck=None, sample=None):
         if puck is None or sample is None:
@@ -655,17 +646,6 @@ class SOLEILCats(Cats90):
             puck, sample = self.cats_api.get_mounted_puck_and_sample(
                 lid=loadedSampleLid, sample=loadedSampleNum
             )
-            # try:
-            # puck, sample = self.lidsample_to_basketsample(
-            # loadedSampleLid, loadedSampleNum
-            # )
-            # if loadedSampleLid is None or loadedSampleLid is None:
-            # logging.getLogger("HWR").info('in get_loaded_sample, querying cats_api get_mounted_puck_and_sample')
-            # puck, sample = self.cats_api.get_mounted_puck_and_sample()
-            # logging.getLogger("HWR").info('sample %d, puck %d' % (sample, puck))
-            # except:
-            # puck, sample = divmod(loadedSampleNum, 16)
-            # puck, sample = puck+10, sample
 
         address = "%d%s%02d" % (puck, separator, sample)
         return address
@@ -682,7 +662,6 @@ class SOLEILCats(Cats90):
         Raises:
             (Exception): If sample changer is not charging
         """
-        # if self.state == SampleChangerState.Charging:
         if self.cats_running:
             raise Exception("Sample Changer is in Charging mode")
 
@@ -796,8 +775,6 @@ class SOLEILCats(Cats90):
         :returns: None
         :rtype: None
         """
-        # tool = self.get_current_tool()
-        # self._cmdDrySoak([str(tool), str(self.soak_lid)])
         self.cats_api.dry_and_soak2()
 
     def _do_set_on_diff(self, sample):
@@ -853,8 +830,6 @@ class SOLEILCats(Cats90):
             self._cmdPowerOn()
         else:
             self._cmdPowerOff()
-
-        # self.do_state_action("power", state)
 
     def _do_enable_regulation(self):
         """
@@ -1185,7 +1160,6 @@ class SOLEILCats(Cats90):
         return ret
 
     def send_command(self, cmd_name, args=None):
-        #
         lid = 1
         toolcal = 0
         tool = self.get_current_tool()
@@ -1223,3 +1197,4 @@ class SOLEILCats(Cats90):
             traceback.print_exc()
             msg = exc[0].desc
             raise Exception(msg)
+

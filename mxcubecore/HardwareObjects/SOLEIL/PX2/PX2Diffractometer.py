@@ -466,7 +466,7 @@ class PX2Diffractometer(AbstractDiffractometer):
 
     def manual_centring(
         self,
-        n_clicks=3,
+        n_clicks=5,
         # alignmenty_direction=-1.0, # MD2
         alignmenty_direction=+1.0,  # MD3 up
         # alignmentz_direction=-1.0, # MD2
@@ -477,7 +477,7 @@ class PX2Diffractometer(AbstractDiffractometer):
         refractive_model=False,
         orientation="vertical",
         use_backlight=True,
-        use_frontlight=False,
+        use_frontlight=True,
         save=True,
     ):
         """

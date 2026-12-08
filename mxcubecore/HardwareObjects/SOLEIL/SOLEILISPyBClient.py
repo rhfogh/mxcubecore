@@ -453,7 +453,7 @@ def test_hwo(hwo):
 
 def test():
     HWR.init_hardware_repository(
-        "/usr/local/mxcube_2021/mxcubecore/mxcubecore/configuration/soleil/px2/production"
+        "/usr/local/mxcube_2026/mxcubecore/mxcubecore/configuration/soleil/px2/production"
     )
     hwr = HWR.get_hardware_repository()
 

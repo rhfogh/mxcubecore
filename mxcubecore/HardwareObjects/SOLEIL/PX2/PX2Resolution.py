@@ -60,3 +60,4 @@ class PX2Resolution(AbstractResolution):
             resolution, wavelength=wavelength
         )
         return distance
+

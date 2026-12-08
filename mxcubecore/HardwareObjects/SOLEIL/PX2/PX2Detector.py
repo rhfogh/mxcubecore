@@ -33,8 +33,9 @@ class PX2Detector(DetectorMockup):
         super().init()
 
         self.bc = beam_center()
-        self._beam_centre = self.bc.get_beam_center()  # (xval, yval)
+        self._beam_centre = self.bc.get_beam_center()
 
     def get_beam_position(self, distance=None, wavelength=None):
         self._beam_centre = self.bc.get_beam_center(wavelength=wavelength, ts=distance)
         return self._beam_centre
+
