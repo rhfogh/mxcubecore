@@ -1,4 +1,4 @@
-<object class="DiffractometerMockup">
+<object class="PX2DiffractometerMockup">
     <username>Mock Diffractometer</username>
     <motors>
         <object href="/diff-omega-mockup" role="omega"/>

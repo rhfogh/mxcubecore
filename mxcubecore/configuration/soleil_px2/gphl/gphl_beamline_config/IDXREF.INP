@@ -6,6 +6,8 @@
 ! But are handled through the workflow
 ! DETECTOR=PILATUS
 ! OVERLOAD=1048500
+! LIB= /nfs/data/xds-zcbf.so
+  LIB= /nfs/data5/soft/gphl/gphl_workflow/autoPROC/bin/linux64/plugins-x86_64/xds-zcbf.so
 
 ! Recommended by clemens, http://confluence.globalphasing.com/display/autoPROC/Shadows+for+Thaumatin2+data?focusedCommentId=10588412#comment-10588412
  MINIMUM_NUMBER_OF_PIXELS_IN_A_SPOT= 4

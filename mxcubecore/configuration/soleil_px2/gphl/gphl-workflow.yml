@@ -19,6 +19,7 @@ configuration:
       - 0.1
       - 0.05
       - 0.2
+      - 0.5
 
     # Supported wedge widths for interleaving - set to match DELPHI block setting
     # Values are sorted before use

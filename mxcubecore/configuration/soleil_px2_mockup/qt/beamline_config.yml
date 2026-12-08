@@ -2,7 +2,8 @@
 ---
 
 # The class to initialise, and init parameters
-class: mxcubecore.HardwareObjects.Beamline.Beamline
+#class: mxcubecore.HardwareObjects.Beamline.Beamline
+class: mxcubecore.HardwareObjects.SOLEIL.PX2.PX2Beamline.PX2Beamline
 # Further key-value pairs here will be passed to the class init
 # mode: devel
 

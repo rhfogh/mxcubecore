@@ -9,7 +9,7 @@
     <check_beam>(0.030,0.030)</check_beam>
     <beam_shape>"ellipse"</beam_shape>
     <beam_position>[680, 512]</beam_position>
-    <beam_width>0.035</beam_width>
+    <beam_width>0.030</beam_width>
     <beam_height>0.030</beam_height>
     <beam_divergence_horizontal>12.0</beam_divergence_horizontal>
     <beam_divergence_vertical>5.0</beam_divergence_vertical>
