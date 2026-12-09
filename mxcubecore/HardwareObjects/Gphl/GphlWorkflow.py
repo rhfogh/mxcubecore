@@ -123,7 +123,8 @@ RECENTRING_MODES = OrderedDict(
         ("Re-centre when orientation changes", "sweep"),
         ("Re-centre at the start of each wedge", "scan"),
         ("Re-centre all before acquisition start", "start"),
-        ("No manual re-centring, rely on automatic recentring", "none"),
+        ("No manual re-centring, rely on calculated recentring", "calc"),
+        ("No re-centring, use position as-is", "none"),
     )
 )
 # Lattice to point groups,
@@ -1414,6 +1415,7 @@ class GphlWorkflow(HardwareObject):
         use_modes = ["sweep"]
         if len(grouped_sweeps) > 1:
             use_modes.append("start")
+            use_modes.append("calc")
             use_modes.append("none")
         if is_interleaved:
             use_modes.append("scan")
@@ -1805,7 +1807,7 @@ class GphlWorkflow(HardwareObject):
                 goniostatTranslations.append(translation)
 
             else:
-                if recentring_mode == "none":
+                if recentring_mode == "calc":
                     if has_recentring_file:
                         # NB  if no recentring  but  MiniKappaCorrection this still OK
                         translation = GphlMessages.GoniostatTranslation(
@@ -1813,7 +1815,7 @@ class GphlWorkflow(HardwareObject):
                         )
                         goniostatTranslations.append(translation)
                     self._latest_translation_id = None
-                else:
+                elif reflecting_range_esd != "none":
                     if has_recentring_file:
                         settings.update(translation_settings)
                     q_e = self.enqueue_sample_centring(motor_settings=settings)
@@ -2323,7 +2325,7 @@ class GphlWorkflow(HardwareObject):
                     abs(orientation[ind] - last_orientation[ind]) for ind in range(2)
                 )
             last_orientation = orientation
-            if not sweeps or recentring_mode in ("start", "none"):
+            if not sweeps or recentring_mode in ("start", "none", "calc"):
                 # First sweep (previously centred), or necessary centrings already done
                 # Collect using precalculated or stored centring position
                 acq_parameters.centred_position = queue_model_objects.CentredPosition(
