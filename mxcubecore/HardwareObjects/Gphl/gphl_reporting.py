@@ -25,33 +25,30 @@ from pathlib import Path
 import sys
 from mxlims.impl.MxlimsImplementation import BaseMessage
 from mxlims.core.MxlimsObject import MxlimsObject
-from mxlims.mxpydantic.messags.MxlimsMessageStrict import MxlimsMessageStrict
+from mxlims.mxpydantic.objects.MxExperiment import MxExperiment
+from mxlims.mxpydantic.messages.MxlimsMessageStrict import MxlimsMessageStrict
 
 from pyicat_plus.metadata.drac_report_builder import DracReportBuilder
 
 # EDNA uses the ANGSTROM SIGN (U+212B), not LATIN CAPITAL LETTER A WITH RING ABOVE
 ANGSTROM = "\u212b"
 DIVIDER = 120 * "="
-REPORT_DIR = "report"
+REPORT_DIR = "gphl_report"
 
 DEFAULT_DATA_DIR = Path(
     "/home/rhfogh/Projects/MASSIFreport/input/drac_report_builder_example2/drac_report_builder/data"
 )
 GPHL_FILE = "gphl_report_data.json"
 
-def make_report(input, **options):
+def make_report(input_file : Path, **options):
 
-    input_file = Path(input)
+    # Init
     output_dir = options.get("output")
     output_dir = Path(output_dir) if output_dir else input_file.parent
     output_dir = output_dir / REPORT_DIR
     stratcal_data = None
-    procdir = options.get("procdir")
-    if procdir:
-        ll1 = Path(procdir).glob("**/stratcal.stdout")
-        if len(ll1) == 1:
-            stratcal_data = load_stratcal(ll1[0])
 
+    # Load message and get MxExperiment
     message = MxlimsMessageStrict.from_message_file()
     exps = list(
         exp for exp in message.mx_experiment.values() if exp.started_from is None
@@ -63,7 +60,15 @@ def make_report(input, **options):
             f"Input file must contain a single top-level MxExperiment, was {len(exps)}"
         )
 
-    report = build_report(experiment, stratcal_data)
+    # Add stratcal data from stratcal log file
+    procdir = options.get("procdir")
+    if procdir:
+        ll1 = Path(procdir).glob("**/stratcal.stdout")
+        if len(ll1) == 1:
+            load_stratcal_data(experiment, ll1[0])
+
+    # Build and export report
+    report = build_report(experiment, procdir)
     os.makedirs(output_dir, exist_ok=True)
     path_to_json = report.render_json(output_dir)
     print ("JSON output:", path_to_json)
@@ -71,9 +76,9 @@ def make_report(input, **options):
     print ("HTML output:", path_to_html)
     return path_to_json, path_to_html
 
-def build_report(data, input_dir, image_dir):
+def build_report(experiment : MxExperiment, procdir : Path):
     report = DracReportBuilder(
-        dataset_type="Characterisation",
+        dataset_type="GPhL Worlflow Experiment",
         dataset_title="GPhL experiment summary",
     )
     report.add_info(" ")
@@ -117,112 +122,46 @@ def build_report(data, input_dir, image_dir):
 
     return report
 
-def load_data(input_dir, image_dir):
-    data = json.load(open(input_dir / GPHL_FILE))
-    data.update(load_stratcal(input_dir))
-    data.update(load_image_data(image_dir))
-    #
-    return data
 
-def load_image_data(imagedir):
-    return (
-        {
-            "images": [
-                {
-                    "name": "ref-AnRBC-Nm_x02_-1_1_4_0001",
-                    "score": 574.1,
-                    "resolution": 1.2
-                },
-                {
-                    "name": "ref-AnRBC-Nm_x02_-1_1_4_0002",
-                    "score": 747.9,
-                    "resolution": 1.2
-                },
-                {
-                    "name": "ref-AnRBC-Nm_x02_-1_1_4_0003",
-                    "score": 569.5,
-                    "resolution": 1.2
-                },
-                {
-                    "name": "ref-AnRBC-Nm_x02_-1_1_4_0004",
-                    "score": 511.0,
-                    "resolution": 1.4
-                },
-            ]
-        }
-    )
+def load_stratcal_data(experiment : MxExperiment, stratcal_stdout : Path):
+    """ Add staracal-specific data to MXLIMS experiment
 
-def add_image_quality_indicators(report):
-    # Number -> (Tot integr signal, Spot total, In-Res Total, Good Bragg,
-    #            Ice Rings, Meth 1 Res, Meth 2 Res, Max unit cell)
-    PREFIX = "ref-AnRBC-Nm_x02_-1_1_4"
-    DOZOR = {
-        4: ("511.0", "1.4"),
-        3: ("569.5", "1.2"),
-        2: ("747.9", "1.2"),
-        1: ("574.2", "1.2")
-    }
-    IMAGE_NUMBERS = [1, 2, 3, 4]
-    more_data = {
-        1: ("2856991", "445", "380", "341", "0", "1.58", "1.90", "107.3"),
-        2: ("2503212", "290", "251", "220", "3", "1.63", "1.96", "127.0"),
-        3: ("2170426", "339", "318", "288", "0", "1.86", "1.85", "107.3"),
-        4: ("1972640", "219", "208", "180", "3", "1.98", "1.95", "129.5"),
-    }
-    data = [
-        [f"{PREFIX}_{number:04d}.cbf", *DOZOR[number], *more_data[number]]
-        for number in IMAGE_NUMBERS
-    ]
-    report.add_table(
-        title="Image quality indicators",
-        columns=[
-            "File",
-            "Dozor score (1)",
-            f"Dozor visible res. [{ANGSTROM}]",
-            "Tot integr signal (2)",
-            "Spot total",
-            "In-Res Total",
-            "Good Bragg",
-            "Ice Rings",
-            "Meth 1 Res",
-            "Meth 2 Res",
-            "Max unit cell",
-        ],
-        data=data,
-    )
-    report.add_info(
-        "1. Dozor score: criteria of diffraction signal strength that uses "
-        "intensities over background vs resolution. Popov 2014, to be published."
-    )
-    report.add_info(
-        "2. Total integrated signal, spot total etc: results from cctbx Spotfinder"
-    )
+    :param experiment:
+    :param stratcal_stdout:
+    :return:
+    """
+    # Extract data from log file
+    expdata = {}
+    sweepdata = []
+    header = None
+    for line in open(stratcal_stdout):
+        if line.startswith("HEADER:"):
+            header = line.split()
+        elif line.startswith("STRATEGY:"):
+            fields = line.split()
+            expdata["strategy_type"] = fields[1]
+            expdata["strategy_variant"] = fields[2]
+            expdata["strategy_symmetry"] = fields[3]
+            expdata["strategy_subtype"] = fields[4]
+        elif header and line.startswith("SWEEP:"):
+            dd1 = dict(zip(header, line.split()))
+            sweepdata.append({"sweep_kind": dd1["typ"]})
 
-def load_stratcal(input_dir ):
-    result = {}
-    for line in open(input_dir / "characterisation" / "06_stratcal" / "stratcal.stdout"):
-        if line.startswith("STRATEGY:"):
-            fields = line.split("\t")
-            result["strategy_type"] = fields[1]
-            result["strategy_variant"] = fields[2]
-            result["strategy_symmetry"] = fields[3]
-            result["strategy_subtype"] = fields[4]
-            break
-    return result
+    # Add data to MXLIMS
+    if expdata:
+        gphl_extensions = experiment.extensions.setdefault("workflow.gphl.co", {})
+        gphl_extensions.update(expdata)
+    if sweepdata:
+        sweeps = experiment.results
+        if len(sweeps) == len(sweepdata):
+            for indx, sweep in enumerate(sweeps):
+                dd1 = sweepdata[ii]
+                gphl_extensions = sweep.extensions.setdefault("workflow.gphl.co", {})
+                gphl_extensions.update(dd1)
+        else:
+            raise Warning("Stratcal.stdout sweeps do not match MXLIms input sweeps")
 
-def add_reference_images(report, images, image_dir):
-    """Row of reference (diffraction) images with Dozor score in the title."""
-    report.start_image_list()
-    for dd0 in images:
-        name = dd0.get("name", "")
-        score = dd0.get("score", 0.0)
-        resolution = dd0.get("resolution", 0.0)
-        report.add_image(
-            str(image_dir / f"{name}.jpeg"),
-            image_title=f"{name} (Dozor: {score:.1f}, {resolution:.3f} {ANGSTROM})",
-            path_to_thumbnail_image=str(image_dir / f"{name}_thumbnail.jpeg"),
-        )
-    report.end_image_list()
+
 
 def add_input_parameters(report, data):
 
