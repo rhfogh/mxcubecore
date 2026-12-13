@@ -36,7 +36,6 @@ from typing import Any, ClassVar
 
 import gevent
 from pydantic import BaseModel
-from mxlims.pydantic.messages import JobMessage
 from typing import Optional, TYPE_CHECKING
 
 from mxcubecore import HardwareRepository as HWR
